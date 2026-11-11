@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crew Love Meals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Pinyon+Script&family=Lora:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a1a14; --muted:#6e5548; --paper:#fbf4e6; --paper2:#f3e7cf;
+  --wine:#6d1a26; --wine2:#4a0f19; --night:#140b0a;
+  --gold1:#f6e3a1; --gold2:#d4a94c; --gold3:#9c7428;
+  --foil:linear-gradient(115deg,#9c7428 0%,#f6e3a1 22%,#c9973a 42%,#fff2c4 55%,#b8862b 72%,#f3d58a 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;min-height:100vh;min-height:100dvh;overflow:hidden}
+body{
+  background:radial-gradient(ellipse at 50% 30%,#3a1419 0%,#1b0b0d 55%,#0c0606 100%);
+  color:var(--ink);font-family:'Lora',Georgia,serif;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(246,227,161,.25) 1px,transparent 1.2px);background-size:46px 46px}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* top bar */
+.bar{position:relative;z-index:50;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
+.brand{font-family:'Pinyon Script',cursive;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .actions{display:flex;gap:8px}
+.btn{font-family:'Playfair Display',serif;font-size:13px;letter-spacing:.06em;border:1px solid rgba(212,169,76,.6);
+  background:rgba(20,11,10,.6);color:var(--gold1);padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(212,169,76,.15)}
+.btn.solid{background:var(--foil);color:#2a1a0a;border-color:transparent;font-weight:700}
+
+/* stage */
+.stage{position:relative;height:calc(100vh - 120px);height:calc(100dvh - 120px);min-height:460px;display:flex;align-items:center;justify-content:center;perspective:2400px}
+.stage.single{overflow:hidden}
+.book{position:relative;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.leaf{position:absolute;top:0;transform-style:preserve-3d;transform-origin:left center;
+  transition:transform .85s cubic-bezier(.45,.05,.25,1)}
+.leaf.turned{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  background:var(--paper);border-radius:2px 8px 8px 2px;
+  box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.shadow{position:absolute;top:0;height:100%;border-radius:6px;box-shadow:0 22px 50px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.35);transition:left .7s,width .7s;pointer-events:none}
+.face.back{transform:rotateY(180deg);border-radius:8px 2px 2px 8px}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(80,50,20,.18) 0%,rgba(80,50,20,0) 7%,rgba(0,0,0,0) 94%,rgba(80,50,20,.08) 100%)}
+.face.back::after{background:linear-gradient(270deg,rgba(80,50,20,.18) 0%,rgba(80,50,20,0) 7%,rgba(0,0,0,0) 94%,rgba(80,50,20,.08) 100%)}
+.paper{background:
+  radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.6),transparent 60%),
+  radial-gradient(ellipse at 100% 100%,rgba(214,180,120,.25),transparent 55%),
+  linear-gradient(180deg,var(--paper),var(--paper2))}
+.inner{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:1.6em 1.5em 2.6em;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.frame{position:absolute;inset:.7em;border:1px solid rgba(156,116,40,.45);pointer-events:none;border-radius:2px}
+.frame::before{content:"";position:absolute;inset:4px;border:.5px solid rgba(156,116,40,.25)}
+.folio{position:absolute;bottom:1.05em;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.78em;color:var(--gold3);letter-spacing:.08em;pointer-events:none}
+
+/* shared type */
+.kicker{font-family:'Playfair Display',serif;font-size:.62em;letter-spacing:.32em;text-transform:uppercase;color:var(--gold3);text-align:center}
+.script{font-family:'Pinyon Script',cursive;font-weight:400}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:700;color:var(--wine2)}
+.flourish{display:block;margin:.5em auto;width:9em;height:auto}
+p{font-size:.9em;line-height:1.6}
+
+/* cover */
+.cover{background:
+  radial-gradient(ellipse at 30% 20%,rgba(140,40,55,.55),transparent 60%),
+  radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.6),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,rgba(0,0,0,.02) 2px 4px),
+  linear-gradient(160deg,#5a1420,#2a0a10 60%,#160608)}
+.cover .frame{inset:1em;border:2px solid var(--gold2)}
+.cover .frame::before{inset:6px;border:1px solid rgba(246,227,161,.5)}
+.coverwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.4em 1.8em}
+.cover h1{font-size:2.5em;line-height:1;letter-spacing:.06em;font-weight:900;text-transform:uppercase}
+.cover .love{font-size:2.5em;line-height:1.1;margin-top:.15em}
+.cover .sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold1);font-size:1.05em;margin-top:.6em;opacity:.9}
+.cover .tags{font-family:'Playfair Display',serif;font-size:.6em;letter-spacing:.28em;text-transform:uppercase;color:var(--gold2);margin-top:1.6em;line-height:2}
+.seal{width:4.8em;height:4.8em;border-radius:50%;margin:1.2em auto 0;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff2c4,#d4a94c 45%,#8a6420 100%);box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.25)}
+.seal span{font-family:'Pinyon Script',cursive;font-size:1.25em;color:#4a2c0a;line-height:1}
+.chapnav-label{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold1);opacity:.85;font-size:.95em;margin-top:1.1em}
+.chapnav{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em;margin-top:.55em;max-width:24em}
+.chapnav button{font-family:'Playfair Display',serif;font-size:.74em;letter-spacing:.04em;color:var(--gold1);background:rgba(20,6,9,.45);
+  border:1px solid rgba(212,169,76,.65);border-radius:999px;padding:.6em .85em;cursor:pointer;line-height:1.1}
+.chapnav button:active,.chapnav button:hover{background:rgba(212,169,76,.22)}
+.chapnav button.all{background:var(--foil);color:#2a1a0a;border-color:transparent;font-weight:700}
+.cover .coverwrap{padding:1.8em 1.5em}
+.menu{position:fixed;inset:0;z-index:90;background:rgba(10,4,5,.85);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 14px}
+.menu.open{display:flex}
+.menu .panel{width:min(420px,100%);max-height:100%;overflow-y:auto;border-radius:14px;padding:18px 16px;
+  background:linear-gradient(170deg,#3a1019,#16070a);border:1px solid rgba(212,169,76,.6);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.menu h3{font-family:'Pinyon Script',cursive;font-weight:400;font-size:2em;text-align:center;line-height:1;margin-bottom:10px}
+.menu button.item{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-bottom:1px solid rgba(212,169,76,.18);
+  color:var(--gold1);font-family:'Playfair Display',serif;font-size:15px;padding:12px 6px;cursor:pointer}
+.menu button.item:hover{background:rgba(212,169,76,.1)}
+.menu button.item .rn{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold2);min-width:2.2em}
+.menu button.item .ct{margin-left:auto;font-size:12px;opacity:.6}
+.backcover .coverwrap p{color:var(--gold1);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05em;opacity:.85}
+
+/* chapter divider */
+.divider{background:
+  radial-gradient(ellipse at 50% 35%,rgba(120,30,45,.6),transparent 65%),
+  linear-gradient(170deg,#2b0c12,#150708)}
+.divider .frame{border-color:rgba(212,169,76,.6)}
+.divider .coverwrap .num{font-size:2.2em}
+.divider h2{font-size:2.05em;line-height:1.1;margin:.15em 0 .4em}
+.divider ul{list-style:none;margin-top:1em}
+.divider li{font-family:'Cormorant Garamond',serif;font-size:1.02em;color:var(--gold1);opacity:.85;line-height:1.75;cursor:pointer}
+.divider li:hover{opacity:1;text-decoration:underline;text-decoration-color:var(--gold2)}
+
+/* intro pages */
+.intro h2{text-align:center;font-size:1.55em;margin:.25em 0 .2em}
+.intro h3{font-size:1.02em;margin:1.05em 0 .25em;color:var(--wine)}
+.intro p{color:var(--ink)}
+.dropcap::first-letter{font-family:'Playfair Display',serif;float:left;font-size:3.1em;line-height:.85;padding:.06em .1em 0 0;color:var(--wine)}
+.menu-card{border:1px solid rgba(156,116,40,.4);border-radius:6px;padding:.8em 1em;margin:.9em 0;background:rgba(255,255,255,.4)}
+.menu-card .script{font-size:1.8em;color:var(--wine);display:block;text-align:center;line-height:1}
+.menu-card ul{list-style:none;text-align:center;margin-top:.35em}
+.menu-card li{font-size:.84em;line-height:1.65}
+.menu-card li+li::before{content:"✦ ";color:var(--gold2);font-size:.7em}
+.menu-card li::before{}
+.timeline{margin-top:.6em;border-left:2px solid rgba(212,169,76,.5);padding-left:1em}
+.timeline .step{position:relative;margin-bottom:1em}
+.timeline .step::before{content:"";position:absolute;left:-1.42em;top:.3em;width:.7em;height:.7em;border-radius:50%;background:var(--foil);box-shadow:0 0 0 3px var(--paper)}
+.timeline b{font-family:'Playfair Display',serif;color:var(--wine);font-size:.92em}
+.safety{margin-top:.6em;background:rgba(109,26,38,.07);border-radius:6px;padding:.75em .9em}
+.belongs{text-align:center;padding-top:2.2em}
+.belongs .line{border-bottom:1px solid rgba(156,116,40,.6);margin:1.3em auto 0;width:80%;height:1.6em;font-family:'Pinyon Script',cursive;font-size:1.5em;color:var(--wine)}
+
+/* contents */
+.toc h2{text-align:center;font-size:1.6em;margin-bottom:.1em}
+.toc h4{font-family:'Playfair Display',serif;font-size:.68em;letter-spacing:.28em;text-transform:uppercase;color:var(--gold3);margin:1em 0 .3em}
+.toc a{display:flex;align-items:baseline;gap:.4em;font-size:.86em;line-height:1.65;color:var(--ink);text-decoration:none;cursor:pointer}
+.toc a span.t{flex:0 1 auto}
+.toc a span.d{flex:1;border-bottom:1px dotted rgba(156,116,40,.6);transform:translateY(-.25em);min-width:1em}
+.toc a span.n{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold3)}
+.toc a:hover .t{color:var(--wine)}
+.toc a.added .t::after{content:" ♥";color:var(--wine);font-size:.8em}
+
+/* recipe */
+.rec .cat{text-align:center}
+.rec h2{text-align:center;font-size:1.48em;line-height:1.15;margin:.3em .2em .1em}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:.45em;margin:.7em 0 .3em}
+.chip{font-family:'Playfair Display',serif;font-size:.66em;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(156,116,40,.55);color:var(--wine2);border-radius:999px;padding:.35em .85em;background:rgba(255,255,255,.45)}
+.chip b{color:var(--gold3);font-weight:700;margin-right:.3em}
+.sec{display:flex;align-items:center;gap:.6em;margin:1em 0 .4em}
+.sec .script{font-size:1.75em;color:var(--wine);line-height:1}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(156,116,40,.6),transparent)}
+.ing{list-style:none;columns:2;column-gap:1.3em}
+.ing.one{columns:1}
+.ing li{font-size:.84em;line-height:1.45;padding:.18em 0 .18em 1em;position:relative;break-inside:avoid}
+.ing li::before{content:"";position:absolute;left:.1em;top:.68em;width:.38em;height:.38em;transform:rotate(45deg);background:var(--gold2)}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:2.2em;margin:.55em 0;font-size:.86em;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:.05em;width:1.6em;height:1.6em;border-radius:50%;
+  display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:700;font-size:.85em;color:#3a2408;background:var(--foil);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.note{margin-top:1em;padding:.7em .9em;border-left:3px solid var(--gold2);background:rgba(109,26,38,.06);font-style:italic;font-size:.84em;line-height:1.5}
+.from{text-align:center;margin-top:.9em;font-family:'Pinyon Script',cursive;font-size:1.4em;color:var(--wine)}
+.badge{display:inline-block;font-family:'Playfair Display',serif;font-size:.85em;letter-spacing:.2em;text-transform:uppercase;color:#3a2408;background:var(--foil);padding:.3em .8em;border-radius:999px}
+.rec-tools{display:flex;justify-content:center;gap:.6em;margin-top:1.1em}
+.mini{font-family:'Playfair Display',serif;font-size:.66em;letter-spacing:.12em;text-transform:uppercase;background:none;border:1px solid rgba(109,26,38,.4);color:var(--wine);border-radius:999px;padding:.4em .9em;cursor:pointer}
+.mini:hover{background:rgba(109,26,38,.08)}
+
+/* add page */
+.addpage .coverwrap h2{font-size:1.7em;margin:.2em 0}
+.addpage .coverwrap p{color:var(--gold1);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05em;opacity:.85;max-width:18em}
+.addpage .btn{margin-top:1.4em;font-size:.85em;padding:.8em 1.5em}
+
+/* corner curl */
+.corner{position:absolute;bottom:0;right:0;width:2.6em;height:2.6em;cursor:pointer;z-index:3;
+  background:linear-gradient(135deg,transparent 50%,rgba(156,116,40,.18) 50%,rgba(246,227,161,.6) 100%);border-top-left-radius:4px;transition:width .2s,height .2s}
+.corner:hover{width:3.4em;height:3.4em}
+.back .corner{right:auto;left:0;background:linear-gradient(225deg,transparent 50%,rgba(156,116,40,.18) 50%,rgba(246,227,161,.6) 100%);border-radius:0 4px 0 0}
+
+/* bottom nav */
+.nav{height:64px;display:flex;align-items:center;justify-content:center;gap:14px;position:relative;z-index:50}
+.arrow{width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,169,76,.6);background:rgba(20,11,10,.6);color:var(--gold1);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.arrow:disabled{opacity:.3;cursor:default}
+.pos{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold1);font-size:15px;min-width:120px;text-align:center}
+.hint{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold1);opacity:.7;font-size:14px;transition:opacity 1s;pointer-events:none;white-space:nowrap}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(10,4,5,.85);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.sheet{width:min(560px,100%);max-height:100%;overflow-y:auto;border-radius:12px;padding:22px 20px 18px;position:relative;
+  background:linear-gradient(180deg,var(--paper),var(--paper2));box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid rgba(212,169,76,.6)}
+.sheet h3{font-family:'Pinyon Script',cursive;font-weight:400;font-size:2.2em;text-align:center;color:var(--wine);line-height:1}
+.sheet .kicker{margin-bottom:12px}
+.sheet label{display:block;font-family:'Playfair Display',serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold3);margin:12px 0 5px}
+.sheet input,.sheet select,.sheet textarea{width:100%;font:15px/1.45 'Lora',serif;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid rgba(156,116,40,.45);border-radius:6px;padding:9px 10px}
+.sheet textarea{min-height:110px;resize:vertical}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{outline:2px solid rgba(212,169,76,.6);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.help{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px}
+.sheet .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.sheet .btn{color:var(--wine);background:transparent;border-color:rgba(109,26,38,.4)}
+.sheet .btn.solid{color:#2a1a0a;border-color:transparent;background:var(--foil)}
+.x{position:absolute;top:8px;right:12px;background:none;border:none;font-size:26px;color:var(--wine);cursor:pointer}
+.err{color:#9b1c2c;font-size:13px;margin-top:8px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;z-index:120;transition:all .35s;
+  background:#1d0c0e;color:var(--gold1);border:1px solid rgba(212,169,76,.6);padding:10px 16px;border-radius:999px;font-family:'Playfair Display',serif;font-size:13px;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.bar .btn.hide-sm{display:none}.brand{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.leaf,.book{transition-duration:.01s}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crew Love">
+<meta name="theme-color" content="#2a0a10">
+</head>
+<body>
+<div class="bar">
+  <div class="brand foil">Crew Love Meals</div>
+  <div class="actions">
+    <button class="btn hide-sm" id="btnCover">Cover</button>
+    <button class="btn" id="btnToc">Chapters</button>
+    <button class="btn solid" id="btnAdd" style="display:none">+ Add Recipe</button>
+  </div>
+</div>
+<div class="stage" id="stage"><div class="book" id="book"></div></div>
+<div class="hint" id="hint">Swipe or tap the arrows to turn the page</div>
+<div class="nav">
+  <button class="arrow" id="prev" aria-label="Previous page">‹</button>
+  <div class="pos" id="pos"></div>
+  <button class="arrow" id="next" aria-label="Next page">›</button>
+</div>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true"><div class="panel"><h3 class="foil">Chapters</h3><div id="menuList"></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <form class="sheet" id="form">
+    <button type="button" class="x" id="close" aria-label="Close">×</button>
+    <h3 id="formTitle">Add a Recipe</h3>
+    <div class="kicker">to the family collection</div>
+    <label for="f_title">Recipe name</label>
+    <input id="f_title" required maxlength="90" placeholder="Grandma's Smothered Chicken">
+    <label for="f_cat">Chapter</label>
+    <select id="f_cat"></select>
+    <div class="row">
+      <div><label for="f_yield">Yield</label><input id="f_yield" maxlength="40" placeholder="6 servings"></div>
+      <div><label for="f_time">Time</label><input id="f_time" maxlength="40" placeholder="1 hr"></div>
+    </div>
+    <label for="f_ing">Ingredients</label>
+    <textarea id="f_ing" required placeholder="2 cups flour&#10;1 tsp salt&#10;..."></textarea>
+    <div class="help">One ingredient per line.</div>
+    <label for="f_steps">Method</label>
+    <textarea id="f_steps" required placeholder="Heat oven to 350°F.&#10;Whisk the dry ingredients.&#10;..."></textarea>
+    <div class="help">One step per line — numbers are added for you.</div>
+    <label for="f_from">From the kitchen of (optional)</label>
+    <input id="f_from" maxlength="60" placeholder="Aunt Shelly">
+    <label for="f_note">A little note (optional)</label>
+    <textarea id="f_note" style="min-height:60px" maxlength="400" placeholder="Always doubled for Thanksgiving..."></textarea>
+    <div class="err" id="err"></div>
+    <div class="foot">
+      <button type="button" class="btn" id="cancel">Cancel</button>
+      <button type="submit" class="btn solid" id="save">Add to Book</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = [{"cat": "Breakfast & Breads", "title": "Fluffy Southern Buttermilk Biscuits", "ing": ["4 cups all-purpose flour", "2 tbsp baking powder", "1 tsp baking soda", "2 tsp salt", "12 tbsp cold butter, cubed", "1 1/2 cups cold buttermilk", "4 tbsp melted butter"], "steps": ["Heat oven to 425°F. Whisk dry ingredients.", "Cut cold butter into flour until pea-sized.", "Stir in buttermilk just until shaggy. Pat out and fold dough over itself three times.", "Pat 3/4 inch thick; cut straight down. Arrange biscuits touching.", "Bake 15–20 minutes (two sheet pans, rotated halfway) until golden. Brush with melted butter."], "yield": "16 biscuits", "time": "30 min"}, {"cat": "Breakfast & Breads", "title": "Southern Turkey Sausage Gravy", "ing": ["2 lb turkey breakfast sausage", "3 tbsp butter", "1/2 cup flour", "6 cups whole milk", "1/2 tsp rubbed sage", "1 tsp black pepper", "Pinch of red pepper flakes", "Salt to taste"], "steps": ["Brown turkey sausage in a large skillet or Dutch oven, breaking it up. Turkey is lean, so melt in the butter.", "Stir in flour; cook 1 minute.", "Slowly whisk in milk and simmer 8–10 minutes until thick. Use your largest skillet or a Dutch oven.", "Season with sage, pepper, pepper flakes and salt; spoon over biscuits."], "yield": "10–12", "time": "20 min"}, {"cat": "Breakfast & Breads", "title": "Skillet Buttermilk Cornbread", "ing": ["2 cups yellow cornmeal", "2 cups flour", "2 tbsp baking powder", "2 tsp salt", "4 eggs", "2 cups buttermilk", "1/2 cup melted butter", "4 tbsp butter or oil"], "steps": ["Heat oven to 425°F with a 12-inch cast-iron skillet (or two 10-inch skillets) inside. A greased 9x13 pan also works.", "Whisk dry ingredients; combine eggs, buttermilk and melted butter separately.", "Combine gently. Add butter or oil to the hot skillet and pour batter in.", "Bake 22–28 minutes in one big skillet or 9x13 (18–23 in two smaller skillets) until browned and center tests clean."], "yield": "12–16", "time": "30 min"}, {"cat": "Breakfast & Breads", "title": "Southern French Toast", "ing": ["20 thick bread slices", "8 eggs", "2 cups milk", "2 1/2 tsp vanilla", "2 1/2 tsp cinnamon", "5 tbsp butter", "Maple syrup"], "steps": ["Whisk eggs, milk, vanilla and cinnamon.", "Dip bread briefly on both sides.", "Cook in buttered skillet or electric griddle over medium heat 2–3 minutes per side until cooked through. Hold finished slices in a 200°F oven while you cook the rest.", "Serve warm with syrup."], "yield": "10", "time": "20 min"}, {"cat": "Southern Main Dishes", "title": "Cajun Butter Roasted Turkey", "ing": ["1 whole turkey (12–14 lb), fully thawed", "1/2 cup softened unsalted butter", "2 tbsp Cajun seasoning (salt level varies)", "1 tbsp garlic powder", "1 tbsp smoked paprika", "1 lemon, halved", "1 onion, quartered", "1 cup low-sodium broth"], "steps": ["Heat oven to 325°F. Remove giblets; pat turkey dry. Do not rinse poultry.", "Mix butter and seasonings; rub over and under breast skin. Place lemon and onion loosely in cavity.", "Set breast-side up on rack with broth below. Roast approximately 13–15 minutes per pound, checking early; tent breast if browning too quickly.", "Verify 165°F in thickest breast and innermost thigh/wing, away from bone. Rest 25–30 minutes before carving."], "yield": "12–14", "time": "3–4.5 hr plus rest"}, {"cat": "Southern Main Dishes", "title": "Crispy Southern Turkey Wings", "ing": ["8 large turkey wings, jointed", "4 tbsp oil", "4 tsp smoked paprika", "4 tsp garlic powder", "4 tsp onion powder", "2 tsp poultry seasoning", "2 tsp black pepper", "2 tsp baking powder (not baking soda)", "2 tsp seasoned salt"], "steps": ["Heat oven to 350°F. Pat wings very dry.", "Toss with oil, seasonings and baking powder. Arrange skin-side up on rack over pan.", "Roast 90–120 minutes until tender, then increase to 425°F for 10–20 minutes until crisp.", "Check thickest portion reaches at least 165°F; dark meat is often more tender at 175–185°F. Rest 10 minutes."], "yield": "8–12", "time": "2–2.5 hr"}, {"cat": "Southern Main Dishes", "title": "Smothered Turkey Wings & Onion Gravy", "ing": ["8 turkey wings", "4 sliced onions", "4 tbsp oil", "4 cups low-sodium chicken broth", "6 tbsp flour", "2 tsp garlic powder", "2 tsp paprika", "2 tsp thyme", "Salt and pepper"], "steps": ["Heat oven to 350°F. Season wings with garlic, paprika, thyme, salt and pepper.", "Brown wings in oil in oven-safe pan, then remove. Cook onions until softened; stir in flour for 1 minute.", "Gradually add broth and whisk smooth. Return wings, cover tightly and bake 1.5–2 hours until very tender and at least 165°F.", "Uncover briefly to reduce gravy if needed."], "yield": "8–12", "time": "2.5 hr"}, {"cat": "Southern Main Dishes", "title": "Honey Pineapple Glazed Turkey Breast", "yield": "10–12", "time": "2.5–3 hr plus rest", "ing": ["2 bone-in turkey breasts (5–6 lb each), thawed", "4 tbsp softened butter", "1 tbsp garlic powder", "2 tsp smoked paprika", "2 tsp salt", "1 tsp black pepper", "1 cup low-sodium broth", "1 cup brown sugar", "1/2 cup pineapple juice", "1/4 cup Dijon mustard", "3 tbsp honey", "1/4 tsp ground cloves", "Pineapple rings (optional)"], "steps": ["Heat oven to 325°F. Pat turkey dry. Mix butter, garlic powder, paprika, salt and pepper; rub over and under the skin.", "Set breasts skin-side up in a large roasting pan with broth in the bottom. Roast about 20–25 minutes per pound of each breast (roughly 2–2.5 hours), tenting with foil if the skin browns too fast.", "Simmer brown sugar, pineapple juice, mustard, honey and cloves 5 minutes until glossy.", "Brush glaze on during the last 30 minutes, adding pineapple rings if you like. Brush again 10 minutes before done.", "Check that the thickest part reaches 165°F, away from the bone. Rest 20 minutes before slicing."]}, {"cat": "Southern Main Dishes", "title": "Garlic Herb Roasted Side of Salmon", "yield": "10", "time": "35 min", "ing": ["2 sides of salmon (about 2.5 lb each), skin on", "1/2 cup melted butter", "8 garlic cloves, minced", "2 tbsp chopped fresh parsley", "1 tbsp chopped fresh dill", "Zest of 2 lemons, plus juice of 1", "2 tsp kosher salt", "1 tsp black pepper", "1 tsp smoked paprika", "1 lemon, thinly sliced"], "steps": ["Heat oven to 400°F. Line two sheet pans with parchment and lay one salmon side on each, skin down.", "Stir butter, garlic, herbs, lemon zest and juice, salt, pepper and paprika together.", "Brush the herb butter all over the salmon and top with lemon slices.", "Roast 15–20 minutes until the salmon flakes and reaches 145°F in the thickest part. Broil 1–2 minutes for a golden top if you like.", "Spoon pan juices over the top and serve right on a big platter."], "note": "Holiday tip: this is a showstopper centerpiece that cooks in 20 minutes. Perfect for Christmas next to the glazed turkey breast."}, {"cat": "Southern Main Dishes", "title": "Buttermilk Fried Chicken", "ing": ["6 lb bone-in chicken pieces", "4 cups buttermilk", "4 cups flour", "2 tbsp paprika", "4 tsp garlic powder", "4 tsp onion powder", "2 tsp cayenne", "4 tsp salt", "2 tsp pepper", "Neutral frying oil"], "steps": ["Marinate chicken in buttermilk refrigerated 4–12 hours.", "Mix flour and seasonings. Dredge drained chicken thoroughly; let coated pieces rest 10 minutes.", "Fry in 325–350°F oil in batches, turning as needed, until deeply golden and chicken reaches 165°F internally.", "Drain on a rack set over a sheet pan and keep warm in a 200°F oven between batches. Never overcrowd the pot; monitor oil carefully."], "yield": "10–12", "time": "1 hr plus marinating"}, {"cat": "Southern Main Dishes", "title": "Cajun Smothered Chicken Thighs", "yield": "10", "time": "1 hr", "ing": ["10 bone-in, skin-on chicken thighs (about 5 lb)", "5 tsp Cajun seasoning", "2 1/2 tsp garlic powder", "5 tbsp oil", "2 large onions, sliced", "2 large bell peppers, sliced", "4 garlic cloves, minced", "5 tbsp flour", "5 cups low-sodium chicken broth", "1 tsp dried thyme", "Hot cooked rice"], "steps": ["Season thighs with Cajun seasoning and garlic powder. Sear skin side down in oil in batches 5–6 minutes until golden; flip 2 minutes more and remove.", "In the same pot, cook onions and peppers 6–8 minutes until soft; add garlic 30 seconds.", "Sprinkle in flour and cook 1 minute, then slowly whisk in broth and thyme until smooth.", "Return chicken, skin side up, to a large Dutch oven or roasting pan. Cover and simmer gently 30–35 minutes until tender and at least 165°F (thighs are juiciest around 175°F).", "Serve over rice with plenty of gravy."]}, {"cat": "Southern Main Dishes", "title": "Creole Shrimp & Grits", "ing": ["2 1/2 lb peeled shrimp", "2 1/2 cups stone-ground grits", "10 cups water or broth", "2 1/2 cups shredded cheddar", "6 tbsp butter", "2 large bell peppers, diced", "1 large onion, diced", "5 garlic cloves", "2 cans (14 oz) diced tomatoes", "5 tsp Creole seasoning"], "steps": ["Cook grits in simmering liquid in a large pot according to package until tender; stir in cheese and 2 tbsp butter.", "Sauté pepper, onion and garlic in remaining butter. Add tomatoes and Creole seasoning; simmer 5 minutes.", "Add shrimp and cook until opaque and 145°F, about 4–6 minutes.", "Serve shrimp mixture over creamy grits."], "yield": "10", "time": "40 min"}, {"cat": "Sides & Holiday Favorites", "title": "Southern Baked Macaroni & Cheese", "ing": ["1 lb elbow macaroni", "4 tbsp butter", "4 tbsp flour", "3 cups whole milk", "2 cups sharp cheddar, shredded", "2 cups Monterey Jack, shredded", "2 eggs, beaten", "1 tsp paprika", "1 tsp garlic powder", "Salt and pepper"], "steps": ["Heat oven to 350°F. Boil macaroni 1 minute less than package directs.", "Melt butter, whisk in flour 1 minute, then slowly whisk in milk; simmer until thick.", "Off heat, stir in half the cheese and seasonings. Cool slightly; temper eggs with a little warm sauce before stirring into pasta mixture.", "Pour into greased 9x13 pan; top with remaining cheese. Bake 25–30 minutes until set and bubbling."], "yield": "10", "time": "55 min"}, {"cat": "Sides & Holiday Favorites", "title": "Southern Cornbread Dressing", "ing": ["8 cups crumbled day-old cornbread", "1 onion, diced", "3 celery stalks, diced", "1/2 cup butter", "3 cups warm broth, plus more as needed", "2 eggs, beaten", "2 tsp poultry seasoning", "1 tsp rubbed sage", "Salt and pepper"], "steps": ["Heat oven to 350°F. Sauté onion and celery in butter until soft.", "Combine with cornbread, herbs, broth and eggs; mixture should be very moist, not soupy.", "Spread in greased 9x13 dish. Bake 40–50 minutes until browned and center reaches 165°F.", "If preparing ahead, refrigerate promptly and bake fresh."], "yield": "10", "time": "1 hr 15 min"}, {"cat": "Sides & Holiday Favorites", "title": "Seafood Cornbread Dressing", "ing": ["8 cups crumbled cornbread", "1/2 lb peeled shrimp, chopped", "1/2 lb lump crabmeat", "1 onion, diced", "2 celery stalks, diced", "1/2 cup butter", "2.5 cups broth", "2 eggs", "2 tsp Creole seasoning"], "steps": ["Heat oven to 350°F. Sauté onion and celery in butter; add shrimp and cook until just opaque.", "Fold with cornbread, crab, broth, eggs and Creole seasoning.", "Spread in greased baking dish. Bake 40–50 minutes until center reaches 165°F.", "Use seafood promptly and refrigerate leftovers within 2 hours."], "yield": "10", "time": "1 hr 20 min"}, {"cat": "Sides & Holiday Favorites", "title": "Brown Sugar Candied Yams", "ing": ["6 large sweet potatoes, peeled and sliced", "3/4 cup butter", "1 cup + 2 tbsp brown sugar", "1 1/2 tsp cinnamon", "1/2 tsp nutmeg", "1 1/2 tsp vanilla", "1/3 cup orange juice", "Pinch salt"], "steps": ["Heat oven to 375°F. Arrange sweet potatoes in a greased 9x13 or deep roasting dish.", "Melt butter with sugar, spices, vanilla, juice and salt; pour over potatoes.", "Cover and bake 40 minutes; uncover, baste and bake 20–30 minutes more until fork-tender and glossy."], "yield": "10–12", "time": "1 hr"}, {"cat": "Sides & Holiday Favorites", "title": "Slow-Simmered Collard Greens", "ing": ["3 lb washed chopped collard greens", "2 smoked turkey legs (or 1 leg + 1 smoked wing)", "1 large onion, chopped", "5 garlic cloves", "7 cups low-sodium broth", "1 1/2 tbsp apple cider vinegar", "1 1/2 tsp red pepper flakes", "Black pepper"], "steps": ["Simmer smoked turkey, onion, garlic and broth in a large stockpot 45 minutes.", "Add greens in batches; simmer 45–75 minutes until tender.", "Remove turkey meat from bone and return to pot. Add vinegar, pepper flakes and black pepper.", "Taste before adding salt; smoked turkey and broth may be salty."], "yield": "10–12", "time": "1.5–2 hr"}, {"cat": "Sides & Holiday Favorites", "title": "Southern Fried Cabbage", "ing": ["2 medium cabbages, sliced", "8 slices turkey bacon, chopped", "2 tbsp oil", "2 onions, sliced", "4 garlic cloves", "2 tsp smoked paprika", "Black pepper", "Splash of broth"], "steps": ["Cook turkey bacon in oil until crisp; set aside.", "Sauté onion in the pan oil, add garlic and cabbage, paprika and pepper.", "Cook 15–20 minutes in your biggest pot or Dutch oven, stirring, adding a splash of broth if needed.", "Return turkey bacon and serve."], "yield": "10–12", "time": "30 min"}, {"cat": "Sides & Holiday Favorites", "title": "Creole Green Beans", "ing": ["2 1/4 lb green beans, trimmed", "1 medium onion, diced", "1 large bell pepper, diced", "3 garlic cloves", "1 can (28 oz) diced tomatoes", "1 1/2 tbsp oil", "1 1/2 tsp Creole seasoning"], "steps": ["Sauté onion and bell pepper in oil 5 minutes. Add garlic 30 seconds.", "Add tomatoes, green beans and seasoning. Cover and simmer 15–20 minutes until tender-crisp.", "Uncover to reduce liquid; adjust salt."], "yield": "8–10", "time": "25 min"}, {"cat": "Sides & Holiday Favorites", "title": "Garlic Mashed Potatoes", "ing": ["5 lb Yukon Gold potatoes", "8 garlic cloves", "1 stick (8 tbsp) butter, plus more to taste", "1 1/4 cups warm milk", "Salt and pepper"], "steps": ["Boil peeled, chopped potatoes and garlic in a large pot of salted water until tender, 18–22 minutes.", "Drain well and mash with butter and warm milk.", "Season; avoid overmixing or potatoes turn gluey."], "yield": "10–12", "time": "35 min"}, {"cat": "Sides & Holiday Favorites", "title": "Fresh Cranberry Orange Sauce", "ing": ["12 oz fresh cranberries", "3/4 cup sugar", "1/2 cup orange juice", "1/2 cup water", "1 tsp orange zest"], "steps": ["Simmer all ingredients 10–12 minutes until cranberries burst.", "Cool; sauce thickens as it chills. Refrigerate until serving."], "yield": "10", "time": "20 min plus chill"}, {"cat": "Desserts & Baking", "title": "Southern Butter Pound Cake", "ing": ["1 cup unsalted butter, softened", "2.5 cups sugar", "5 large eggs", "3 cups flour", "1 cup whole milk", "2 tsp vanilla", "1/2 tsp salt", "1 tsp baking powder"], "steps": ["Heat oven to 325°F. Grease and flour a 10-inch Bundt pan thoroughly.", "Cream butter and sugar 5 minutes. Beat in eggs one at a time.", "Mix flour, baking powder and salt; add alternately with milk, beginning and ending with flour. Stir in vanilla.", "Bake 65–80 minutes until a skewer comes out clean. Cool 15 minutes in pan, then unmold."], "yield": "12", "time": "1 hr 30 min"}, {"cat": "Desserts & Baking", "title": "Southern Cream Cheese Pound Cake", "ing": ["1.5 cups butter, softened", "8 oz cream cheese, softened", "3 cups sugar", "6 eggs", "3 cups flour", "2 tsp vanilla", "1/2 tsp salt"], "steps": ["Heat oven to 325°F. Grease and flour a 10-inch tube or Bundt pan.", "Cream butter, cream cheese and sugar until fluffy. Beat in eggs one at a time.", "Mix in flour and salt on low speed, then vanilla.", "Bake 70–90 minutes until tester comes out clean; cool 15 minutes before unmolding."], "yield": "12", "time": "1 hr 40 min"}, {"cat": "Desserts & Baking", "title": "Old-Fashioned Coconut Custard Pie", "ing": ["2 unbaked 9-inch pie crusts", "6 eggs", "1 1/2 cups sugar", "3 cups whole milk", "1/2 cup melted butter", "2 tsp vanilla", "2 1/2 cups sweetened shredded coconut", "Pinch salt"], "steps": ["Heat oven to 350°F. Place both crusts in pie plates on a baking sheet.", "Whisk eggs and sugar; whisk in milk, butter, vanilla and salt, then coconut.", "Divide between the crusts and bake 45–55 minutes until edges set and center jiggles slightly (custard should reach 160°F).", "Cool completely and refrigerate at least 2 hours before slicing."], "yield": "2 pies (16 slices)", "time": "1 hr plus chill"}, {"cat": "Desserts & Baking", "title": "Southern Sweet Potato Pie", "ing": ["2 unbaked 9-inch pie crusts", "4 cups mashed cooked sweet potato", "1 cup melted butter", "1 1/2 cups brown sugar", "4 eggs", "1 cup evaporated milk", "2 tsp vanilla", "2 tsp cinnamon", "1/2 tsp nutmeg", "Pinch salt"], "steps": ["Heat oven to 350°F. Beat sweet potato, butter and sugar smooth.", "Beat in eggs, milk, vanilla, spices and salt.", "Divide between the crusts; bake 50–60 minutes until filling set at edges and slightly wobbly in center (160°F).", "Cool then chill before serving."], "yield": "2 pies (16 slices)", "time": "1 hr 15 min plus chill"}, {"cat": "Desserts & Baking", "title": "Classic Creamy Baked Cheesecake", "ing": ["2 cups graham cracker crumbs", "6 tbsp melted butter", "2 tbsp sugar for crust", "32 oz cream cheese, room temperature", "1 cup sugar", "4 eggs", "1 cup sour cream", "2 tsp vanilla"], "steps": ["Heat oven to 325°F. Mix crumbs, butter and 2 tbsp sugar; press into 9-inch springform pan. Bake 10 minutes.", "Beat cream cheese and 1 cup sugar until smooth; add eggs one at a time on low. Mix in sour cream and vanilla.", "Pour into crust. Bake 55–70 minutes until edges set and center slightly wobbles; avoid overbaking.", "Cool gradually, then refrigerate at least 6 hours. Add fruit topping if desired."], "yield": "12", "time": "1 hr 30 min plus overnight chill"}, {"cat": "Desserts & Baking", "title": "Fresh Lemon Bars", "ing": ["1 cup butter, softened", "2 cups flour plus 1/4 cup for filling", "1/2 cup powdered sugar plus extra to dust", "4 eggs", "1.5 cups sugar", "2/3 cup fresh lemon juice", "1 tbsp lemon zest"], "steps": ["Heat oven to 350°F. Line 9x13 pan with parchment.", "Mix butter, 2 cups flour and powdered sugar; press into pan. Bake 18–22 minutes until lightly golden.", "Whisk eggs, granulated sugar, 1/4 cup flour, juice and zest. Pour over warm crust.", "Bake 20–25 minutes until set. Cool completely, chill, cut and dust with powdered sugar."], "yield": "16 bars", "time": "55 min plus chill"}, {"cat": "Desserts & Baking", "title": "Southern Peach Cobbler", "ing": ["1/2 cup butter", "1 cup flour", "1 cup sugar", "1 tbsp baking powder", "1 cup milk", "4 cups sliced peaches", "1/3 cup brown sugar", "1 tsp cinnamon", "1 tsp vanilla"], "steps": ["Heat oven to 350°F. Melt butter in 9x13 baking dish.", "Whisk flour, sugar, baking powder and milk; pour over butter without stirring.", "Toss peaches with brown sugar, cinnamon and vanilla; spoon over batter without stirring.", "Bake 40–50 minutes until golden and bubbling."], "yield": "8–10", "time": "55 min"}, {"cat": "Desserts & Baking", "title": "Old-Fashioned Banana Pudding", "ing": ["1/2 cup sugar", "1/4 cup cornstarch", "3 cups whole milk", "3 egg yolks", "2 tbsp butter", "2 tsp vanilla", "1 box vanilla wafers", "4 ripe bananas"], "steps": ["Whisk sugar, cornstarch, milk and egg yolks in saucepan until smooth.", "Cook over medium heat, whisking constantly, until thick and bubbling; boil gently 1 minute. Remove from heat and add butter and vanilla.", "Layer wafers, banana slices and pudding in dish; repeat.", "Cover and refrigerate at least 3 hours; use within 2 days for best texture."], "yield": "10", "time": "30 min plus chill"}, {"cat": "Desserts & Baking", "title": "Southern Pecan Pie", "ing": ["2 unbaked 9-inch pie crusts", "6 eggs", "2 cups light corn syrup", "1 1/2 cups brown sugar", "1/2 cup melted butter", "2 tsp vanilla", "3 cups pecans", "Pinch salt"], "steps": ["Heat oven to 350°F. Whisk eggs, syrup, sugar, butter, vanilla and salt.", "Fold in pecans and divide between the two crusts.", "Bake 50–60 minutes until center is set (200°F for pecan pie is a useful doneness guide).", "Cool fully before slicing."], "yield": "2 pies (16 slices)", "time": "1 hr 10 min"}, {"cat": "Desserts & Baking", "title": "Red Velvet Cake with Cream Cheese Frosting", "ing": ["2.5 cups flour", "1.5 cups sugar", "1 tsp baking soda", "1 tsp cocoa powder", "1 tsp salt", "2 eggs", "1.5 cups vegetable oil", "1 cup buttermilk", "1 tbsp vinegar", "2 tsp vanilla", "1 tbsp red food coloring", "16 oz cream cheese", "1/2 cup butter", "3 cups powdered sugar"], "steps": ["Heat oven to 350°F; grease two 9-inch cake pans.", "Whisk dry ingredients. Mix eggs, oil, buttermilk, vinegar, vanilla and coloring; combine with dry just until smooth.", "Divide between pans and bake 25–30 minutes until toothpick clean. Cool completely.", "Beat cream cheese, butter and powdered sugar until fluffy; frost cooled layers. Refrigerate cake."], "yield": "12", "time": "1 hr plus cooling"}, {"cat": "Sauces & Seasoning", "title": "Cajun Garlic Butter", "ing": ["1/2 cup unsalted butter", "3 minced garlic cloves", "1 tsp paprika", "1/2 tsp cayenne (optional)", "1 tsp salt-free Cajun seasoning", "1 tbsp lemon juice"], "steps": ["Melt butter over low heat. Add garlic and cook 30–60 seconds without browning.", "Stir in spices and lemon juice. Brush on cooked seafood, poultry or vegetables; refrigerate leftovers."], "yield": "About 1/2 cup", "time": "10 min"}, {"cat": "Sauces & Seasoning", "title": "Homemade Creole Seasoning", "ing": ["2 tbsp paprika", "1 tbsp garlic powder", "1 tbsp onion powder", "2 tsp dried oregano", "2 tsp dried thyme", "1 tsp black pepper", "1 tsp cayenne", "1 tsp salt (optional)"], "steps": ["Mix all spices and store airtight in a cool dry cabinet.", "Use 1–2 tsp per pound of meat to start; adjust heat and salt to taste."], "yield": "About 1/3 cup", "time": "5 min"}, {"cat": "Sauces & Seasoning", "title": "Homemade Turkey Pan Gravy", "ing": ["1/2 cup turkey drippings or butter", "1/2 cup flour", "6 cups warm turkey or chicken broth", "1 tsp poultry seasoning", "Black pepper"], "steps": ["Skim excess fat from roasting pan drippings; measure 1/2 cup fat (top up with butter if short).", "Whisk fat with flour over medium heat 2 minutes. Slowly whisk in warm broth and strained pan juices.", "Simmer 5–8 minutes until smooth and thick. Season to taste."], "yield": "About 6 cups", "time": "20 min"}, {"cat": "Family Fun Night", "title": "Homemade Family Pizza Night", "yield": "4 pizzas (12-inch)", "time": "1 hr 45 min (incl. rise)", "ing": ["6 cups all-purpose flour", "4 1/2 tsp instant yeast (2 packets)", "2 tsp sugar", "2 tsp salt", "2 cups warm water (about 110°F)", "4 tbsp olive oil, plus more for pans", "2 cups pizza sauce", "6 cups shredded mozzarella", "Toppings: turkey pepperoni, turkey sausage, shrimp, peppers, onions, mushrooms, pineapple", "Cornmeal for dusting (optional)"], "steps": ["Whisk flour, yeast, sugar and salt. Stir in warm water and olive oil until a shaggy dough forms.", "Knead 5–7 minutes until smooth and stretchy. Place in an oiled bowl, cover and let rise about 1 hour until doubled.", "Heat oven to 475°F. Divide dough into 4 balls and stretch each into a 12-inch round on oiled or cornmeal-dusted pans (or 2 big sheet-pan pizzas).", "Spread sauce, leaving a 1/2-inch border. Top with cheese and everyone's favorite toppings.", "Bake 12–15 minutes, two at a time, until the crust is golden and the cheese is bubbling. Rest 3 minutes before slicing."], "note": "Fun night tip: give everyone their own ball of dough to build a personal pizza. Kids stretch, sauce and top; grown-ups handle the hot oven."}, {"cat": "Family Fun Night", "title": "Ooey-Gooey S'mores", "yield": "16 s'mores", "time": "10 min", "ing": ["16 graham crackers, broken into 32 squares", "4 large milk chocolate bars (1.55 oz each), broken into pieces", "16 large marshmallows"], "steps": ["Oven method: Heat broiler with a rack in the upper-middle position. Line a baking sheet with foil.", "Lay 16 graham squares on two sheets. Top each with chocolate and a marshmallow.", "Broil one sheet at a time, 1–2 minutes, watching closely, until marshmallows are puffed and golden. They go from toasty to burnt fast.", "Press the remaining graham squares on top and let cool 1 minute before eating.", "Fire pit method: Toast marshmallows on long skewers over glowing embers, turning slowly, then sandwich with chocolate and graham."], "note": "Fun night tip: set out a s'mores bar with peanut butter cups, sliced strawberries, cookies-and-cream bars or caramel squares so everyone can invent their own. Stay close with little ones around the broiler or fire."}, {"cat": "Family Fun Night", "title": "Classic Rice Krispie Treats", "yield": "24 squares", "time": "20 min plus 30 min to set", "ing": ["3 tbsp butter, plus more for the pan", "1 bag (10 oz) marshmallows, or 4 cups mini marshmallows", "6 cups crispy rice cereal", "1/2 tsp vanilla (optional)", "Pinch of salt"], "steps": ["Butter a 9x13 pan.", "Melt butter in a large pot over low heat. Add marshmallows and stir until completely melted and smooth.", "Remove from heat; stir in vanilla and salt, then the cereal until evenly coated.", "Press into the pan with a buttered spatula or wax paper. Press gently so the treats stay soft.", "Cool about 30 minutes, then cut into squares. Store airtight up to 2 days."], "note": "Fun night tip: stir in sprinkles or mini chocolate chips, drizzle with melted chocolate, or press into cookie cutters for fun shapes. Kids can do the pressing and the decorating."}, {"cat": "Family Fun Night", "title": "Turkey Pepperoni Pizza Pull-Apart Bread", "yield": "8–10", "time": "45 min", "ing": ["2 cans (16 oz each) refrigerated biscuit dough", "1/3 cup melted butter", "1 tsp garlic powder", "1 tsp Italian seasoning", "2 cups shredded mozzarella", "1/2 cup grated Parmesan", "1 cup mini turkey pepperoni", "1 cup warm pizza sauce for dipping"], "steps": ["Heat oven to 350°F and grease a 10-inch Bundt pan.", "Cut each biscuit into quarters. Toss with melted butter, garlic powder and Italian seasoning.", "Layer one-third of the dough in the pan, then sprinkle with cheeses and turkey pepperoni. Repeat twice, ending with cheese.", "Bake 30–35 minutes until deep golden and the center is cooked through; cover with foil if browning too fast.", "Cool 5 minutes, flip onto a platter and pull apart. Dip in warm pizza sauce."], "note": "Fun night tip: kids can cut the dough with kitchen scissors and do the layering."}, {"cat": "Family Fun Night", "title": "Skillet S'mores Dip", "yield": "8–10", "time": "15 min", "ing": ["1 tbsp butter", "2 cups semisweet or milk chocolate chips", "2 cups large marshmallows, halved", "Graham crackers, strawberries and pretzels for dipping"], "steps": ["Heat oven to 450°F with a rack in the middle.", "Butter a 10-inch cast-iron skillet. Spread chocolate chips in an even layer.", "Cover the chocolate completely with marshmallow halves, cut side down.", "Bake 6–9 minutes until the marshmallows are puffed and toasted on top. Watch closely.", "Set the hot skillet on a trivet. Scoop with graham crackers and fruit."], "note": "Fun night tip: the skillet stays very hot. Grown-ups handle it, and put a towel on the handle as a reminder."}, {"cat": "Family Fun Night", "title": "Walking Tacos", "yield": "12", "time": "25 min", "ing": ["2 lb ground turkey", "2 packets (1 oz each) taco seasoning", "1 1/3 cups water", "12 snack-size bags of corn chips or nacho cheese tortilla chips", "Shredded cheddar", "Shredded lettuce", "Diced tomatoes", "Sour cream and salsa", "Sliced jalapeños (optional)"], "steps": ["Brown the turkey in a skillet, breaking it up, until cooked through (165°F). Drain any fat.", "Stir in taco seasoning and water; simmer 5 minutes until thickened.", "Gently crush chips inside each bag, then cut the bag open along the long side.", "Spoon taco meat into each bag and pile on toppings.", "Hand everyone a fork and eat straight from the bag."], "note": "Fun night tip: set up a topping bar and let everyone build their own. Barely any dishes to wash."}, {"cat": "Family Fun Night", "title": "Cookies & Cream Dirt Cups", "yield": "16 cups", "time": "20 min plus 1 hr chill", "ing": ["2 boxes (3.4 oz each) instant chocolate pudding", "4 cups cold milk", "2 cups whipped topping, thawed", "40 chocolate sandwich cookies, crushed", "32 gummy worms", "16 clear cups"], "steps": ["Whisk pudding mix and cold milk 2 minutes; let stand 5 minutes to thicken.", "Fold in whipped topping.", "Spoon a layer of crushed cookies into each cup, then pudding, then more cookies on top for the \"dirt.\"", "Poke gummy worms in so they look like they're crawling out.", "Chill at least 1 hour before serving."], "note": "Fun night tip: crushing the cookies in a zip-top bag with a rolling pin is the best job in the house."}, {"cat": "Family Fun Night", "title": "Movie Night Popcorn Bar", "yield": "10–12", "time": "15 min", "ing": ["1 cup popcorn kernels, popped in 2 batches (or 4 bags plain microwave popcorn)", "6 tbsp coconut or vegetable oil", "1 stick (8 tbsp) melted butter", "Salt", "Sweet: 2 tbsp sugar + 1 tsp cinnamon", "Savory: 2 tbsp grated Parmesan + 1 tsp garlic powder", "Southern spice: 1 tsp Creole seasoning + 1/2 tsp smoked paprika", "Mix-ins: mini candies, pretzels, peanuts, chocolate chips"], "steps": ["Heat half the oil in a large lidded pot over medium-high with 3 kernels. When they pop, add half the kernels, cover and shake the pot gently.", "Once popping slows to 2–3 seconds between pops, remove from heat and pour into a big bowl. Repeat with the rest.", "Drizzle with melted butter and a pinch of salt; toss.", "Divide into bowls and let everyone shake on their favorite seasoning blend and mix-ins."], "note": "Fun night tip: mix the seasonings in labeled shaker jars ahead of time for a real concession-stand feel."}, {"cat": "Family Fun Night", "title": "Rainbow Fruit Kabobs with Honey Yogurt Dip", "yield": "10 kabobs", "time": "20 min", "ing": ["Strawberries (red)", "Cantaloupe or mandarin oranges (orange)", "Pineapple chunks (yellow)", "Green grapes or kiwi (green)", "Blueberries (blue)", "Purple grapes (purple)", "10 wooden skewers", "1 cup vanilla Greek yogurt", "1 tbsp honey", "1/4 tsp cinnamon"], "steps": ["Wash and cut fruit into bite-size pieces.", "Thread fruit onto skewers in rainbow order: red, orange, yellow, green, blue, purple.", "Stir yogurt, honey and cinnamon together for the dip.", "Lay kabobs in a rainbow arc on a platter with the dip at the end. Chill until serving."], "note": "Fun night tip: snip off the sharp skewer tips for little ones, or use paper straws instead."}, {"cat": "Family Fun Night", "title": "Grilled Banana Boats", "yield": "10", "time": "15 min", "ing": ["10 ripe bananas, unpeeled", "1 1/4 cups chocolate chips", "1 1/4 cups mini marshmallows", "Optional: peanut butter chips, crushed graham crackers, caramel sauce", "Foil"], "steps": ["Heat grill or oven to 400°F.", "Slice each banana lengthwise through the top peel without cutting through the bottom peel, and open it slightly.", "Stuff with chocolate chips and marshmallows.", "Wrap each in foil and cook 8–10 minutes until melty.", "Open carefully (steam is hot), top with graham crumbs and eat with a spoon."], "note": "Fun night tip: everyone stuffs their own boat. Write names on the foil with a marker."}, {"cat": "Family Fun Night", "title": "Homemade Gummy Candies", "yield": "About 100 small gummies", "time": "20 min plus 1 hr to set", "ing": ["1 cup cold fruit juice (grape, cherry, apple or white grape)", "2 boxes (3 oz each) flavored gelatin, any flavor", "4 envelopes (1/4 oz each) unflavored gelatin", "2 tbsp light corn syrup or honey (for extra chew)", "Nonstick cooking spray", "Silicone gummy molds and a dropper (or an 8x8 pan)"], "steps": ["Pour juice into a small saucepan. Sprinkle the flavored and unflavored gelatin over the top and let it sit 5 minutes to soften.", "Warm over low heat, stirring gently, 3–5 minutes until completely dissolved and smooth. Don’t let it boil.", "Stir in corn syrup and skim off any foam.", "Lightly spray molds, then fill with a dropper (or pour into a greased 8x8 pan).", "Refrigerate 30–60 minutes until firm, then pop them out (or cut squares or shapes with mini cookie cutters). For chewier, store-bought-style gummies, let them sit out uncovered on a rack 24 hours. Keep in an airtight container in the fridge up to a week."], "note": "Fun night tip: make two or three flavors at once for a rainbow mix. The boys can pick the flavors and fill the molds. Grown-ups handle the hot pot."}, {"cat": "Family Fun Night", "title": "Funnel Cakes", "yield": "10 funnel cakes", "time": "45 min", "ing": ["3 cups all-purpose flour", "1/4 cup sugar", "2 tsp baking powder", "1/2 tsp salt", "1/2 tsp cinnamon (optional)", "3 eggs", "2 1/4 cups milk", "2 tsp vanilla", "Neutral oil for frying", "Powdered sugar for dusting", "Toppings: sliced strawberries, whipped cream, chocolate syrup"], "steps": ["Whisk flour, sugar, baking powder, salt and cinnamon. In another bowl, whisk eggs, milk and vanilla.", "Stir wet into dry until smooth. It should pour like thick pancake batter.", "Heat 2 inches of oil to 375°F in a deep, heavy skillet or pot.", "Pour about 1/2 cup batter through a funnel (finger over the hole), a squeeze bottle or a zip-top bag with the corner cut, swirling in loopy circles into the oil.", "Fry 1–2 minutes per side until golden, flipping with tongs and a spatula. Drain on a rack, bury in powdered sugar and serve warm with toppings."], "note": "Fun night tip: the fair at home. Keep little ones back from the hot oil, and let them be the powdered-sugar crew."}, {"cat": "Family Fun Night", "title": "Fried Oreos", "yield": "10 (30 cookies)", "time": "30 min", "ing": ["30 Oreo cookies (frozen 30 minutes helps the batter stick)", "1 1/2 cups complete pancake mix", "1 cup milk", "1 egg", "1 tsp vanilla", "Neutral oil for frying", "Powdered sugar for dusting"], "steps": ["Heat 2 inches of oil to 375°F in a deep, heavy pot.", "Whisk pancake mix, milk, egg and vanilla into a thick batter.", "Dip each cookie with a fork until fully coated, letting the extra drip off.", "Fry 4–5 at a time, 1–2 minutes, flipping once, until puffed and golden. Drain on a rack.", "Dust with powdered sugar and let cool 2 minutes before biting in. The middle gets melty and hot."], "note": "Fun night tip: try it with Nutter Butters or mini candy bars too. Same batter, same time."}, {"cat": "Cook This For That Man", "title": "Garlic Butter Broiled Lobster Tails", "yield": "10", "time": "30 min", "ing": ["10 lobster tails (6–8 oz each), thawed", "1 cup (2 sticks) butter, melted", "8 garlic cloves, minced", "2 tsp smoked paprika", "1 tsp Old Bay or Cajun seasoning", "Juice of 1 lemon", "2 tbsp chopped parsley", "Salt and pepper", "Lemon wedges"], "steps": ["Set an oven rack about 6 inches from the broiler and heat broiler. Line two sheet pans with foil.", "Butterfly each tail: cut down the center of the top shell to the tail with kitchen shears, gently pull the meat up and rest it on top of the shell.", "Stir melted butter, garlic, paprika, seasoning, lemon juice and parsley. Brush generously over the lobster meat.", "Broil one pan at a time, about 1 minute per ounce (6–9 minutes), until the meat is opaque and reaches 145°F.", "Brush with more garlic butter and serve with lemon wedges and the rest of the butter for dipping."], "note": "Why he'll love it: lobster tails dripping in garlic butter feel like a fancy restaurant, but they take less time than a pot of rice."}, {"cat": "Cook This For That Man", "title": "Crab Cakes with Creole Remoulade", "yield": "10 (20 cakes)", "time": "45 min plus chilling", "ing": ["3 lb lump crabmeat, picked over for shells", "2/3 cup mayonnaise", "3 eggs", "2 tbsp Dijon mustard", "1 tbsp Worcestershire sauce", "1 tbsp Old Bay seasoning", "1 tbsp lemon juice", "1/4 cup chopped parsley", "4 green onions, sliced", "1 1/2 cups panko or crushed saltines", "4 tbsp butter and 4 tbsp oil, for frying", "Remoulade: 1 cup mayo, 2 tbsp Creole or spicy brown mustard, 1 tbsp hot sauce, 1 tbsp pickle relish, 1 tsp paprika, squeeze of lemon"], "steps": ["Whisk mayo, eggs, mustard, Worcestershire, Old Bay, lemon juice, parsley and green onions.", "Gently fold in crab and panko, keeping the lumps big. Shape into 20 patties and chill 30 minutes so they hold together.", "Stir the remoulade ingredients together and refrigerate.", "Pan-fry cakes in butter and oil over medium heat in batches, 3–4 minutes per side, until golden and 160°F in the center. Hold in a 200°F oven.", "Serve with remoulade and lemon wedges."], "note": "Why he'll love it: all crab, barely any filler, golden and crispy. Put two on a plate with a little salad and he'll call it a date."}, {"cat": "Cook This For That Man", "title": "Smothered Oxtails & Rice", "yield": "10", "time": "4 hr", "ing": ["7–8 lb oxtails, trimmed", "2 1/2 tbsp seasoned salt", "2 1/2 tsp black pepper", "2 1/2 tsp garlic powder", "2 1/2 tsp onion powder", "2 1/2 tsp smoked paprika", "3/4 cup flour", "1/2 cup oil", "2 large onions, chopped", "2 large green bell peppers, chopped", "10 garlic cloves, minced", "5 tbsp tomato paste", "10 cups low-sodium beef broth", "2 1/2 tbsp Worcestershire sauce", "5 sprigs thyme", "5 bay leaves", "Hot cooked white rice"], "steps": ["Season oxtails with the seasoned salt, pepper, garlic powder, onion powder and paprika. Lightly dredge in flour.", "Brown oxtails in oil in your largest Dutch oven or stockpot (or split between two pots) over medium-high heat, in batches, about 4 minutes per side. Remove.", "Cook onion and bell pepper 5 minutes; add garlic and tomato paste and stir 1 minute.", "Add broth, Worcestershire, thyme and bay leaves, scraping up the browned bits. Return oxtails, cover and simmer low (or bake at 325°F) 3.5–4 hours until falling off the bone.", "Skim the fat, simmer uncovered to thicken the gravy, and remove the bay leaves. Serve over rice."], "note": "Why he'll love it: this is the plate that says you really love him. Low and slow, rich gravy, and the house smells like Sunday all day."}, {"cat": "Cook This For That Man", "title": "Cajun Shrimp Alfredo", "yield": "10", "time": "30 min", "ing": ["2 lb fettuccine", "2 1/2 lb large shrimp, peeled and deveined", "5 tsp Cajun seasoning, divided", "1 stick (8 tbsp) butter", "10 garlic cloves, minced", "1 quart (4 cups) heavy cream", "2 1/2 cups freshly grated Parmesan", "1 1/4 cups reserved pasta water", "Chopped parsley and red pepper flakes"], "steps": ["Cook fettuccine in a big pot of salted water; reserve 1 1/4 cups pasta water and drain.", "Toss shrimp with 2 tsp Cajun seasoning. Sear in 2 tbsp butter in batches, 1–2 minutes per side, until pink and opaque (145°F). Remove.", "Melt remaining butter in your largest pot, add garlic 30 seconds, then pour in cream and simmer 4–5 minutes.", "Lower heat and whisk in Parmesan and remaining Cajun seasoning until smooth; loosen with pasta water.", "Toss in pasta and shrimp. Finish with parsley and pepper flakes."], "note": "Why he'll love it: restaurant-creamy with a little Cajun kick, done in 30 minutes. Light a candle and he'll think you planned all week."}, {"cat": "Cook This For That Man", "title": "Lobster Mac & Cheese", "yield": "10", "time": "1 hr", "ing": ["1 1/2 lb cavatappi or shells", "3 lobster tails (about 1 1/2 lb total)", "6 tbsp butter, plus 3 tbsp melted for topping", "6 tbsp flour", "5 cups whole milk", "3 cups sharp white cheddar, shredded", "12 oz Gruyère, shredded", "1 1/2 tsp garlic powder", "3/4 tsp Old Bay or Creole seasoning", "Salt and pepper", "3/4 cup panko breadcrumbs"], "steps": ["Heat oven to 375°F. Steam lobster tails 8–10 minutes until shells are red and meat is opaque (145°F). Cool, remove meat and chop.", "Cook pasta 2 minutes less than package directs; drain.", "Melt butter, whisk in flour 1 minute, then slowly whisk in milk and simmer until thick. Off heat, stir in most of the cheese and the seasonings.", "Fold in pasta and lobster. Spread in a buttered 9x13 or deep roasting dish and top with remaining cheese.", "Toss panko with melted butter and sprinkle on top. Bake 25–30 minutes until bubbly and golden."], "note": "Why he'll love it: mac & cheese is already his favorite. This is the grown-and-sexy version."}, {"cat": "Cook This For That Man", "title": "Hot Honey Fried Catfish", "yield": "10", "time": "45 min", "ing": ["10 catfish fillets (about 4 lb)", "2 cups buttermilk", "2 tbsp hot sauce", "2 cups fine cornmeal", "1 cup flour", "1 tbsp Creole seasoning", "2 tsp garlic powder", "2 tsp smoked paprika", "1 tsp salt", "Neutral oil for frying", "Hot honey: 3/4 cup honey, 2 tbsp hot sauce, 1 tsp red pepper flakes, 2 tbsp butter"], "steps": ["Soak catfish in buttermilk and hot sauce 15–30 minutes in the refrigerator.", "Mix cornmeal, flour and seasonings. Dredge fillets well, pressing to coat.", "Fry in 350°F oil in batches, 4–6 minutes, turning once, until deep golden and 145°F. Drain on a rack and hold in a 200°F oven.", "Warm the hot honey ingredients in a small pot until the butter melts.", "Drizzle hot honey over the fish right before serving."], "note": "Why he'll love it: Southern fried catfish with a sweet-heat drizzle. Serve it with mac & cheese and greens and watch him go back for seconds."}, {"cat": "Cook This For That Man", "title": "Cognac Honey Glazed Wings", "yield": "10", "time": "1 hr 30 min", "ing": ["7–8 lb chicken wings, split and patted dry", "2 1/2 tbsp baking powder (not baking soda)", "2 1/2 tsp salt", "2 1/2 tsp garlic powder", "2 1/2 tsp smoked paprika", "3/4 cup cognac", "3/4 cup honey", "1/2 cup brown sugar", "5 tbsp butter", "5 tbsp soy sauce", "8 garlic cloves, minced", "2 1/2 tsp hot sauce"], "steps": ["Toss wings with baking powder, salt, garlic powder and paprika. Arrange on racks over 3 foil-lined sheet pans.", "Bake at 250°F for 30 minutes, then raise to 425°F and bake 45–55 minutes more, rotating pans, until crispy and 165°F inside.", "For the glaze, add cognac to a saucepan off the heat (it can flare), then add honey, brown sugar, butter, soy sauce, garlic and hot sauce.", "Simmer over medium 10–12 minutes until syrupy.", "Toss hot wings in the glaze in a big bowl, in batches, and serve right away."], "note": "Why he'll love it: sticky, sweet, a little grown. Game-day wings that make him forget the game is on."}, {"cat": "Cook This For That Man", "title": "Brown Butter Honey Garlic Salmon", "yield": "10", "time": "20 min", "ing": ["10 salmon fillets (6 oz each), skin on", "Salt and pepper", "3 tbsp oil", "1 stick (8 tbsp) butter", "8 garlic cloves, minced", "1/2 cup honey", "1/4 cup soy sauce", "1/4 cup lemon juice", "Chopped parsley"], "steps": ["Pat salmon dry and season with salt and pepper.", "Heat oven to 425°F. Brush fillets with oil and lay skin side down on 2 lined sheet pans. Roast 12–15 minutes until salmon reaches 145°F.", "Meanwhile, melt butter in a saucepan over medium and swirl until it turns golden brown and smells nutty.", "Stir in garlic 30 seconds, then honey, soy sauce and lemon juice; simmer 2 minutes. Spoon the glaze over the salmon and finish with parsley."], "note": "Why he'll love it: looks fancy, tastes fancy, done in 20 minutes so you've still got time to get cute."}, {"cat": "Cook This For That Man", "title": "Molten Chocolate Lava Cakes", "yield": "10 cakes", "time": "30 min", "ing": ["1 1/4 cups (2 1/2 sticks) butter, plus more for ramekins", "20 oz bittersweet chocolate, chopped", "1 1/4 cups powdered sugar", "5 eggs plus 5 egg yolks", "2 1/2 tsp vanilla", "1/2 cup + 2 tbsp flour", "Pinch of salt", "Cocoa powder for dusting", "Berries or vanilla ice cream"], "steps": ["Heat oven to 425°F. Butter ten 6-oz ramekins, dust with cocoa powder and set on a sheet pan.", "Melt butter and chocolate together until smooth. Whisk in powdered sugar.", "Whisk in the egg, yolk and vanilla, then fold in flour and salt.", "Divide between ramekins and bake 12–14 minutes until the edges are set and the centers are soft.", "Rest 1 minute, run a knife around the edges and flip onto plates. Serve with berries or ice cream."], "note": "Why he'll love it: melty-middle chocolate for the whole crew. For date night, just make 2: 1/4 cup butter, 4 oz chocolate, 1/4 cup powdered sugar, 1 egg + 1 yolk, 1/2 tsp vanilla, 2 tbsp flour. Heads up: the center stays soft and isn't fully cooked egg, so bake 2 minutes longer if that's a concern."}, {"cat": "Seafood & Soul", "title": "Cajun Seafood Boil", "yield": "10", "time": "1 hr", "ing": ["6 quarts water", "1/2 cup seafood boil seasoning (Old Bay or Cajun)", "2 lemons, halved", "1 head garlic, halved crosswise", "1 onion, quartered", "3 lb baby red potatoes", "6 ears corn, halved", "1 1/2 lb smoked turkey sausage, sliced thick (optional)", "3 lb snow crab clusters", "3 lb large shell-on shrimp", "Garlic butter: 3 sticks butter, 10 garlic cloves minced, 2 tbsp Cajun seasoning, 1 tbsp smoked paprika, 1 tsp lemon pepper, 1 tbsp hot sauce, juice of 1 lemon"], "steps": ["In a 16-quart or larger stockpot, bring water, boil seasoning, lemons, garlic and onion to a rolling boil.", "Add potatoes and boil 10 minutes. Add corn and turkey sausage; boil 5 minutes.", "Add crab clusters and cook 4–5 minutes. Add shrimp and cook 2–3 minutes until pink and opaque. Drain well.", "Meanwhile, melt butter in a saucepan, add garlic 1 minute, then stir in Cajun seasoning, paprika, lemon pepper, hot sauce and lemon juice.", "Pour everything into a huge bowl (or big food-safe bags), drown it in garlic butter and toss."], "note": "Crew tip: cover the table with brown paper, dump it all out and let everybody dig in with their hands. Have paper towels and a big bowl for shells."}, {"cat": "Seafood & Soul", "title": "Shrimp & Crab Étouffée", "yield": "10", "time": "1 hr 15 min", "ing": ["3/4 cup butter", "3/4 cup flour", "2 onions, diced", "2 bell peppers, diced", "4 celery stalks, diced", "8 garlic cloves, minced", "2 tbsp tomato paste", "6 cups seafood or vegetable stock", "1 can (14 oz) diced tomatoes", "1 tbsp Creole seasoning, plus more to taste", "1 tsp dried thyme", "2 bay leaves", "1 tbsp Worcestershire sauce", "1 tsp hot sauce", "3 lb medium shrimp, peeled and deveined", "1 lb lump crabmeat", "1 bunch green onions, sliced", "Chopped parsley", "8–10 cups hot cooked white rice"], "steps": ["In a large Dutch oven, melt butter over medium heat. Whisk in flour and cook, stirring constantly, 10–15 minutes until the roux is the color of peanut butter.", "Add onions, peppers and celery; cook 8 minutes until soft. Stir in garlic and tomato paste 2 minutes.", "Slowly whisk in stock, then add tomatoes, Creole seasoning, thyme, bay leaves, Worcestershire and hot sauce. Simmer 20–25 minutes until thick and silky.", "Add shrimp and cook 4–5 minutes until opaque (145°F). Gently fold in crab just to warm through.", "Remove bay leaves, stir in green onions and parsley, and taste for seasoning. Serve over rice."]}, {"cat": "Seafood & Soul", "title": "Southern Salmon Croquettes", "yield": "10 (20 patties)", "time": "40 min", "ing": ["3 cans (14.75 oz each) salmon, drained, skin and large bones removed", "3 eggs", "1 cup crushed saltine crackers", "1/2 cup yellow cornmeal", "1 small onion, finely diced", "1/2 bell pepper, finely diced", "1/3 cup mayonnaise", "1 tbsp Dijon mustard", "2 tsp Old Bay or Creole seasoning", "1 tsp garlic powder", "1/2 tsp black pepper", "Oil for pan-frying"], "steps": ["Flake salmon into a big bowl. Mix in eggs, crackers, cornmeal, onion, pepper, mayo, mustard and seasonings.", "Shape into 20 patties about 1/2 inch thick. Chill 15 minutes to firm up.", "Heat 1/4 inch oil in a large skillet over medium. Fry in batches 3–4 minutes per side until golden and hot through the center (160°F).", "Drain on a rack and keep warm in a 200°F oven while you finish the rest."], "note": "Crew tip: old-school Sunday breakfast. Serve with cheese grits and biscuits, or with rice and gravy for dinner."}, {"cat": "Seafood & Soul", "title": "Seafood Gumbo", "yield": "10–12", "time": "2 hr 30 min", "ing": ["1 cup oil", "1 cup flour", "2 onions, diced", "2 bell peppers, diced", "4 celery stalks, diced", "8 garlic cloves, minced", "10 cups seafood stock", "2 tbsp Creole seasoning", "1 tsp dried thyme", "1/2–1 tsp cayenne", "3 bay leaves", "1 lb smoked turkey sausage, sliced (optional)", "2 cups sliced okra, fresh or frozen", "2 lb medium shrimp, peeled", "1 lb lump crabmeat", "Green onions and parsley", "Filé powder (optional)", "Hot cooked white rice"], "steps": ["Make a dark roux: whisk oil and flour in a heavy Dutch oven over medium-low and stir constantly 30–45 minutes until it is the color of milk chocolate. Do not walk away; it burns fast and is very hot.", "Add onions, peppers and celery; cook 10 minutes. Add garlic 1 minute.", "Slowly whisk in stock, then add Creole seasoning, thyme, cayenne, bay leaves, turkey sausage and okra. Simmer uncovered about 1 hour, skimming the top.", "Add shrimp and cook 5 minutes until opaque (145°F); fold in crab to warm through.", "Remove bay leaves, taste for salt and heat, and serve over rice with green onions, parsley and a pinch of filé at the table."]}, {"cat": "Seafood & Soul", "title": "Shrimp Po' Boys", "yield": "10", "time": "45 min", "ing": ["3 lb medium shrimp, peeled and deveined", "2 cups buttermilk", "2 tsp hot sauce", "2 cups cornmeal", "1 cup flour", "1 tbsp Creole seasoning", "1 tsp garlic powder", "Neutral oil for frying", "10 soft French rolls (6-inch), split", "Shredded lettuce, sliced tomatoes and pickles", "Remoulade: 1 1/2 cups mayo, 1/4 cup Creole or spicy brown mustard, 2 tbsp pickle relish, 1 tbsp hot sauce, 1 tbsp lemon juice, 2 tsp paprika, 2 garlic cloves grated"], "steps": ["Soak shrimp in buttermilk and hot sauce 15 minutes. Stir remoulade ingredients together and chill.", "Mix cornmeal, flour, Creole seasoning and garlic powder. Dredge shrimp well.", "Fry in 350°F oil in batches 2–3 minutes until golden and opaque (145°F). Drain on a rack.", "Toast the rolls lightly, slather with remoulade and pile on lettuce, tomato, pickles and fried shrimp."]}, {"cat": "Seafood & Soul", "title": "Blackened Fish Tacos with Mango Slaw", "yield": "10 (20 tacos)", "time": "35 min", "ing": ["3 lb tilapia or mahi-mahi fillets", "3 tbsp oil", "Blackening spice: 2 tbsp smoked paprika, 2 tsp garlic powder, 2 tsp onion powder, 2 tsp dried thyme, 1 tsp oregano, 1 tsp cayenne, 2 tsp salt, 1 tsp black pepper", "20 corn or flour tortillas", "Slaw: 6 cups shredded cabbage mix, 2 mangoes diced, 1/2 red onion thinly sliced, 1/2 cup cilantro, juice of 3 limes, 2 tbsp honey, pinch of salt", "Lime crema: 1 cup sour cream, juice of 1 lime, 1 tsp garlic powder", "2 avocados, sliced"], "steps": ["Toss slaw ingredients together and chill. Stir crema ingredients together.", "Pat fish dry, rub with oil and coat both sides with the blackening spice.", "Sear in a very hot cast-iron skillet in batches 2–4 minutes per side until blackened, flaky and 145°F (or roast on sheet pans at 425°F for 10–12 minutes).", "Warm tortillas, flake fish on top, and finish with mango slaw, avocado and lime crema."], "note": "Crew tip: set it up as a taco bar so everybody builds their own. Kids who are not into spice can get a plain sprinkle of salt and lime."}, {"cat": "Garden Soul", "title": "Smoky Red Beans & Rice", "yield": "10", "time": "2 hr 30 min plus overnight soak", "ing": ["2 lb dried red kidney beans, soaked overnight", "3 tbsp olive oil", "2 onions, diced", "2 bell peppers, diced", "4 celery stalks, diced", "8 garlic cloves, minced", "2 tbsp smoked paprika", "1 tbsp Creole seasoning", "1 tsp dried thyme", "1 tsp dried oregano", "1/2 tsp cayenne", "10 cups vegetable broth", "3 bay leaves", "2 tbsp butter", "1 tsp liquid smoke (optional)", "1 tbsp apple cider vinegar", "Hot sauce and salt to taste", "Hot cooked white rice and sliced green onions"], "steps": ["Drain and rinse the soaked beans.", "In a large pot, sauté onions, peppers and celery in oil 8 minutes. Add garlic and all the spices; stir 1 minute.", "Add beans, broth and bay leaves. Bring to a full boil and boil hard 10 minutes (this is a must for kidney beans), then lower to a simmer.", "Simmer partly covered 1 1/2–2 hours, stirring now and then, until the beans are very soft. Mash about a cup against the side of the pot to make it creamy.", "Stir in butter, liquid smoke and vinegar; season with salt and hot sauce. Remove bay leaves and serve over rice with green onions."], "note": "Flavor tip: the smoked paprika and liquid smoke give that slow-cooked smoky taste with no meat at all. Even better the next day."}, {"cat": "Garden Soul", "title": "Cheesy Spinach Baked Ziti", "yield": "10–12", "time": "1 hr", "ing": ["2 lb ziti or penne", "2 tbsp olive oil", "1 onion, diced", "6 garlic cloves, minced", "2 jars (24 oz each) marinara sauce", "1 tsp Italian seasoning", "1/2 tsp red pepper flakes", "10 oz frozen chopped spinach, thawed and squeezed dry", "15 oz ricotta", "1 egg", "1 cup grated Parmesan, divided", "4 cups shredded mozzarella, divided"], "steps": ["Heat oven to 375°F. Grease two 9x13 pans (or one large roasting pan). Cook pasta 2 minutes less than the package says; drain.", "Sauté onion in oil 5 minutes; add garlic 30 seconds. Stir in marinara, Italian seasoning and pepper flakes; simmer 5 minutes.", "Mix ricotta, spinach, egg and half the Parmesan.", "Toss pasta with sauce. Layer half the pasta in the pans, dollop with the ricotta mix and half the mozzarella, then top with the rest of the pasta, mozzarella and Parmesan.", "Cover with foil and bake 20 minutes; uncover and bake 15–20 minutes more until bubbly and golden. Rest 10 minutes before serving."]}, {"cat": "Garden Soul", "title": "Sweet Potato & Black Bean Enchiladas", "yield": "10 (20 enchiladas)", "time": "1 hr 15 min", "ing": ["3 lb sweet potatoes, peeled and cut in 1/2-inch cubes", "2 tbsp olive oil", "2 tsp cumin", "2 tsp chili powder", "1 tsp smoked paprika", "1 tsp salt", "2 cans (15 oz each) black beans, rinsed", "1 can (4 oz) diced green chiles", "1 cup corn", "2 cans (19 oz each) red enchilada sauce", "20 flour tortillas (8-inch)", "4 cups shredded Mexican-blend cheese, divided", "Cilantro, sour cream and avocado for serving"], "steps": ["Heat oven to 425°F. Toss sweet potatoes with oil and spices; roast on a sheet pan 20–25 minutes until tender. Lower oven to 375°F.", "Mix roasted sweet potatoes with beans, chiles, corn, 1 cup cheese and 1/2 cup enchilada sauce.", "Spread a little sauce in two 9x13 pans. Fill each tortilla, roll it up and set seam side down, 10 per pan.", "Pour the remaining sauce over the top and sprinkle with the rest of the cheese.", "Cover and bake 20 minutes; uncover and bake 10 minutes until bubbly. Top with cilantro, sour cream and avocado."]}, {"cat": "Garden Soul", "title": "Fried Green Tomatoes with Comeback Sauce", "yield": "10 (as a side)", "time": "45 min", "ing": ["6 large firm green tomatoes, sliced 1/3 inch thick", "2 tsp salt", "1 cup flour", "3 eggs", "1/2 cup buttermilk", "1 1/2 cups cornmeal", "1/2 cup panko", "2 tsp Creole seasoning", "1 tsp garlic powder", "Oil for frying", "Comeback sauce: 1 cup mayo, 1/4 cup chili sauce or ketchup, 1 tbsp hot sauce, 1 tbsp Worcestershire, 1 tsp Dijon, 1 tsp paprika, 1/2 tsp garlic powder, 1/2 tsp black pepper, 1 tbsp grated onion, juice of 1/2 lemon"], "steps": ["Lay tomato slices on paper towels, sprinkle with salt and let sit 10 minutes; pat dry.", "Stir the comeback sauce ingredients together and chill.", "Set up three bowls: flour; eggs whisked with buttermilk; cornmeal mixed with panko, Creole seasoning and garlic powder. Dredge each slice in that order.", "Fry in 1/2 inch of 350°F oil in batches, 2–3 minutes per side, until golden. Drain on a rack and sprinkle with a pinch of salt.", "Serve hot with comeback sauce for dipping."], "note": "Heads up: regular Worcestershire sauce has anchovies. Use a vegetarian Worcestershire for anyone who doesn’t eat fish."}, {"cat": "Garden Soul", "title": "Hot Honey Cajun Cauliflower Bites", "yield": "10 (as a side or snack)", "time": "45 min", "ing": ["3 large heads cauliflower, cut into florets (about 6 lb)", "1 1/2 cups flour", "1 1/2 cups milk or water", "2 tsp garlic powder", "2 tsp smoked paprika", "2 tsp Cajun seasoning", "1 tsp salt", "2 cups panko", "Cooking spray", "Hot honey glaze: 1/2 cup honey, 1/3 cup hot sauce, 4 tbsp butter, 1 tsp Cajun seasoning", "Ranch for dipping"], "steps": ["Heat oven to 450°F and line three sheet pans with parchment.", "Whisk flour, milk and seasonings into a smooth batter.", "Dip florets in batter, let the extra drip off, then roll in panko. Spread out on the pans and spray with oil.", "Bake 25–30 minutes, flipping halfway, until golden and crisp.", "Simmer the glaze ingredients 2–3 minutes, toss with the hot cauliflower and serve with ranch."], "note": "Crew tip: tastes like hot honey wings with zero meat. Make a plain batch with just ranch for the kids who like it mild."}, {"cat": "Winter Soups & Stews", "title": "Lasagna Soup", "yield": "10", "time": "1 hr", "ing": ["2 tbsp olive oil", "2 lb Italian turkey sausage, casings removed (or ground turkey)", "1 large onion, diced", "6 garlic cloves, minced", "2 tbsp tomato paste", "1 tbsp Italian seasoning", "1/2 tsp red pepper flakes", "1 can (28 oz) crushed tomatoes", "1 can (14.5 oz) diced tomatoes", "8 cups low-sodium chicken broth", "2 bay leaves", "12 lasagna noodles, broken into pieces", "4 cups baby spinach", "1/2 cup heavy cream (optional)", "Cheesy topping: 15 oz ricotta, 1 cup grated Parmesan, 2 cups shredded mozzarella, 2 tbsp chopped basil or parsley", "Salt and pepper"], "steps": ["In a large Dutch oven or stockpot, brown the turkey sausage in oil, breaking it up, about 8 minutes. Add onion and cook 5 minutes.", "Stir in garlic, tomato paste, Italian seasoning and pepper flakes for 1–2 minutes.", "Add crushed and diced tomatoes, broth and bay leaves. Simmer 15 minutes.", "Add the broken noodles and simmer 10–12 minutes, stirring often, until tender. Stir in spinach and cream; remove bay leaves and season.", "Mix ricotta, Parmesan, mozzarella and herbs. Ladle soup into bowls and top each with a big spoonful of the cheese mix."], "note": "Crew tip: all the flavor of lasagna with none of the layering. The noodles soak up broth as it sits, so for leftovers, cook the noodles separately and add them to each bowl."}, {"cat": "Winter Soups & Stews", "title": "Southern Chicken Noodle Soup", "yield": "10", "time": "1 hr 30 min", "ing": ["3 tbsp butter", "2 onions, diced", "4 carrots, sliced", "4 celery stalks, sliced", "6 garlic cloves, minced", "2 tsp dried thyme", "1 tsp poultry seasoning", "1 tsp black pepper", "16 cups (4 quarts) low-sodium chicken broth", "3 lb bone-in, skin-on chicken breasts and thighs", "2 bay leaves", "1 lb wide egg noodles", "1/4 cup chopped parsley", "Juice of 1 lemon", "Salt to taste"], "steps": ["Melt butter in a large stockpot. Cook onions, carrots and celery 8 minutes; add garlic, thyme, poultry seasoning and pepper for 1 minute.", "Add broth, chicken and bay leaves. Bring to a boil, then cover and simmer 35–40 minutes until the chicken reaches 165°F and is tender.", "Remove chicken, shred the meat, and discard skin and bones.", "Bring soup back to a boil, add noodles and cook 7–9 minutes until tender.", "Return the chicken, stir in parsley and lemon juice, remove bay leaves and season with salt."], "note": "Crew tip: the squeeze of lemon at the end makes it taste fresh and bright. For leftovers, cook noodles separately so they don’t get mushy."}, {"cat": "Winter Soups & Stews", "title": "Creamy Turkey & Wild Rice Soup", "yield": "10", "time": "1 hr 15 min", "ing": ["6 tbsp butter", "1 large onion, diced", "3 carrots, diced", "3 celery stalks, diced", "8 oz mushrooms, sliced", "4 garlic cloves, minced", "1/2 cup flour", "10 cups low-sodium turkey or chicken broth", "1 1/2 cups wild rice blend (uncooked)", "1 tsp dried thyme", "1 tsp rubbed sage", "1 tsp poultry seasoning", "2 bay leaves", "4 cups chopped cooked turkey", "1 1/2 cups heavy cream or half-and-half", "Salt, pepper and chopped parsley"], "steps": ["Melt butter in a large pot. Cook onion, carrots, celery and mushrooms 10 minutes. Add garlic 30 seconds.", "Sprinkle in flour and stir 1 minute, then slowly whisk in broth until smooth.", "Add rice, thyme, sage, poultry seasoning and bay leaves. Cover and simmer 40–50 minutes until the rice is tender (check your package).", "Stir in turkey and cream; simmer 5 minutes until hot all the way through (165°F).", "Remove bay leaves, season with salt and pepper, and top with parsley."], "note": "Crew tip: day-after-Thanksgiving gold. Use your leftover Cajun turkey and the soup picks up a little extra spice."}, {"cat": "Winter Soups & Stews", "title": "Southern Chicken & Dumplings", "yield": "10", "time": "1 hr 30 min", "ing": ["4 tbsp butter", "1 onion, diced", "3 carrots, diced", "3 celery stalks, diced", "4 garlic cloves, minced", "12 cups low-sodium chicken broth", "3 lb boneless, skinless chicken thighs", "1 tsp dried thyme", "1 tsp poultry seasoning", "2 bay leaves", "1/2 cup heavy cream", "Chopped parsley", "Dumplings: 3 cups flour, 1 tbsp baking powder, 1 tsp salt, 6 tbsp cold butter, 1 1/4 cups cold buttermilk"], "steps": ["Melt butter in a large Dutch oven. Cook onion, carrots and celery 8 minutes; add garlic 30 seconds.", "Add broth, chicken, thyme, poultry seasoning and bay leaves. Cover and simmer 25–30 minutes until chicken is tender and 165°F. Remove, shred and return to the pot.", "For the dumplings, whisk flour, baking powder and salt. Cut in cold butter until crumbly, then stir in buttermilk just until a sticky dough forms.", "Bring soup to a gentle simmer. Drop in heaping tablespoons of dough, cover and cook 15–18 minutes without lifting the lid, until dumplings are fluffy and cooked through the middle.", "Gently stir in cream, remove bay leaves and sprinkle with parsley."], "note": "Crew tip: no peeking while the dumplings steam. Lifting the lid lets the steam out and makes them dense."}, {"cat": "Winter Soups & Stews", "title": "Southern Turkey Chili", "yield": "10", "time": "1 hr 15 min", "ing": ["2 tbsp oil", "3 lb ground turkey", "2 onions, diced", "2 bell peppers, diced", "6 garlic cloves, minced", "1/4 cup chili powder", "1 tbsp cumin", "2 tsp smoked paprika", "1 tsp dried oregano", "1/2 tsp cayenne", "2 tsp salt", "2 tbsp tomato paste", "1 can (28 oz) crushed tomatoes", "1 can (14.5 oz) diced tomatoes", "2 cans (15 oz each) kidney beans, rinsed", "2 cans (15 oz each) pinto or black beans, rinsed", "3 cups low-sodium chicken broth", "2 tbsp brown sugar", "1 tbsp apple cider vinegar", "Toppings: shredded cheddar, sour cream, green onions"], "steps": ["Brown turkey in oil in a large pot, in batches if needed, until cooked through (165°F).", "Add onions and peppers; cook 6–8 minutes. Stir in garlic, spices, salt and tomato paste for 2 minutes.", "Add tomatoes, beans, broth and brown sugar. Simmer uncovered 45 minutes, stirring now and then.", "Stir in vinegar and taste for salt and heat. Serve with toppings and a pan of skillet cornbread."]}, {"cat": "Winter Soups & Stews", "title": "Black-Eyed Pea & Smoked Turkey Soup", "yield": "10", "time": "2 hr", "ing": ["2 tbsp oil", "1 onion, diced", "2 carrots, diced", "3 celery stalks, diced", "1 bell pepper, diced", "6 garlic cloves, minced", "1 lb dried black-eyed peas, rinsed (no soaking needed)", "2 smoked turkey wings or legs (about 2 lb)", "10 cups low-sodium chicken broth", "1 can (14.5 oz) diced tomatoes", "2 tsp Creole seasoning", "1 tsp smoked paprika", "1 tsp dried thyme", "2 bay leaves", "6 cups chopped collard greens or kale", "1 tbsp apple cider vinegar", "Hot sauce and salt to taste"], "steps": ["In a large pot, cook onion, carrots, celery and pepper in oil 8 minutes. Add garlic 30 seconds.", "Add peas, smoked turkey, broth, tomatoes, spices and bay leaves. Bring to a boil, then cover and simmer 1–1 1/2 hours until the peas are tender.", "Pull out the turkey, pick the meat off the bones and return it to the pot.", "Add the greens and simmer 15–20 minutes until tender.", "Stir in vinegar and hot sauce. Taste before adding salt; smoked turkey and broth can be salty. Remove bay leaves."], "note": "Crew tip: black-eyed peas and greens are New Year’s luck. Serve with cornbread for good fortune and full bellies."}, {"cat": "Winter Soups & Stews", "title": "Cajun Shrimp & Corn Chowder", "yield": "10", "time": "1 hr", "ing": ["4 tbsp butter", "1 onion, diced", "1 bell pepper, diced", "3 celery stalks, diced", "4 garlic cloves, minced", "1/3 cup flour", "6 cups seafood or chicken stock", "2 lb Yukon Gold potatoes, diced 1/2 inch", "6 cups corn kernels, fresh or frozen", "2 tsp Cajun seasoning", "1 tsp smoked paprika", "1 tsp dried thyme", "2 bay leaves", "2 cups heavy cream or half-and-half", "2 lb medium shrimp, peeled and deveined", "Sliced green onions", "Crumbled turkey bacon (optional)"], "steps": ["Melt butter in a large pot. Cook onion, pepper and celery 8 minutes; add garlic 30 seconds.", "Stir in flour for 1 minute, then slowly whisk in stock.", "Add potatoes, corn, spices and bay leaves. Simmer 15–20 minutes until potatoes are tender. Mash some potatoes against the pot to thicken.", "Stir in cream and bring back to a gentle simmer. Add shrimp and cook 3–4 minutes until opaque (145°F).", "Remove bay leaves, season, and top with green onions and turkey bacon."]}, {"cat": "Winter Soups & Stews", "title": "Creamy Crab Soup", "yield": "10", "time": "45 min", "ing": ["1 stick (8 tbsp) butter", "1 small onion, finely diced", "2 celery stalks, finely diced", "4 garlic cloves, minced", "1/2 cup flour", "4 cups seafood stock", "4 cups whole milk", "2 cups heavy cream", "2 tsp Old Bay seasoning, plus more for sprinkling", "1 tsp smoked paprika", "1/2 tsp black or white pepper", "1 tbsp Worcestershire sauce", "1 tsp hot sauce", "2 lb lump crabmeat, picked over for shells", "1/4 cup dry sherry (optional)", "2 tbsp chopped parsley", "Salt to taste", "Oyster crackers or buttered rolls for serving"], "steps": ["Melt butter in a large heavy pot over medium-low. Cook onion and celery 6–8 minutes until soft but not browned; add garlic 30 seconds.", "Whisk in flour and cook 2 minutes, stirring.", "Slowly whisk in the stock, then the milk and cream, until smooth. Add Old Bay, paprika, pepper, Worcestershire and hot sauce.", "Heat gently, stirring often, 10–15 minutes until it thickens to the feel of heavy cream. Keep it at a bare simmer; a hard boil can make the cream separate.", "Fold in the crab and sherry and heat 5 minutes until steaming hot (165°F). Season with salt, sprinkle with parsley and a pinch of Old Bay, and serve."], "note": "Crew tip: rich, creamy and loaded with crab. A splash of sherry stirred into each bowl at the table is the classic she-crab move. Leave it out for the kids."}, {"cat": "Winter Soups & Stews", "title": "Loaded Baked Potato Soup", "yield": "10", "time": "1 hr", "ing": ["6 tbsp butter", "1 onion, diced", "4 garlic cloves, minced", "1/2 cup flour", "6 cups vegetable broth", "3 cups whole milk", "5 lb russet potatoes, peeled and cubed", "1 tsp salt", "1 tsp black pepper", "1 tsp garlic powder", "1 tsp smoked paprika", "1 cup sour cream", "3 cups shredded sharp cheddar, plus more for topping", "Toppings: green onions, chives, sour cream, crumbled turkey bacon (optional)"], "steps": ["Melt butter in a large pot. Cook onion 5 minutes; add garlic 30 seconds.", "Stir in flour for 1 minute, then slowly whisk in broth and milk.", "Add potatoes and seasonings. Simmer 20–25 minutes, stirring the bottom often (don’t let it boil hard), until potatoes are very tender.", "Mash about half the potatoes right in the pot for a thick, chunky soup.", "Off the heat, stir in sour cream and cheese until melted. Load up each bowl with toppings."], "note": "Crew tip: vegetarian as written. Keep the turkey bacon on the side so everyone can load their own bowl."}, {"cat": "Winter Soups & Stews", "title": "Turkey Sausage Zuppa Toscana", "yield": "10", "time": "45 min", "ing": ["1 tbsp olive oil", "2 lb Italian turkey sausage, casings removed", "4 slices turkey bacon, chopped (optional)", "1 large onion, diced", "6 garlic cloves, minced", "1/2 tsp red pepper flakes", "10 cups low-sodium chicken broth", "3 lb russet potatoes, halved and thinly sliced", "1 bunch kale, stemmed and chopped (about 6 cups)", "1 1/2 cups heavy cream", "Salt, pepper and grated Parmesan"], "steps": ["Brown sausage and turkey bacon in oil in a large pot, 8–10 minutes. Add onion and cook 5 minutes.", "Stir in garlic and pepper flakes for 30 seconds.", "Add broth and potatoes; simmer 15–20 minutes until potatoes are tender.", "Stir in kale and cook 5 minutes until wilted.", "Pour in cream and heat through without boiling. Season and top with Parmesan."], "note": "Crew tip: our pork-free spin on the restaurant favorite. Pair it with the House Salad and Italian dressing for a soup-and-salad night."}, {"cat": "Winter Soups & Stews", "title": "Creamy Chicken Gnocchi Soup", "yield": "10", "time": "45 min", "ing": ["4 tbsp butter", "1 onion, diced", "3 carrots, shredded", "3 celery stalks, diced", "4 garlic cloves, minced", "1/3 cup flour", "8 cups low-sodium chicken broth", "1 tsp dried thyme", "2 cups half-and-half", "2 lb cooked chicken breast, diced (rotisserie works)", "2 packages (16 oz each) potato gnocchi", "4 cups baby spinach", "Salt, pepper and grated Parmesan"], "steps": ["Melt butter in a large pot. Cook onion, carrots and celery 8 minutes; add garlic 30 seconds.", "Stir in flour for 1 minute, then slowly whisk in broth and add thyme. Simmer 10 minutes.", "Add half-and-half, chicken and gnocchi. Simmer 4–5 minutes until the gnocchi float and are tender.", "Stir in spinach until wilted. Season and serve with Parmesan."]}, {"cat": "Winter Soups & Stews", "title": "Chicken Tortilla Soup", "yield": "10", "time": "50 min", "ing": ["2 tbsp oil", "1 onion, diced", "2 bell peppers, diced", "2 jalapeños, seeded and minced", "6 garlic cloves, minced", "2 tsp cumin", "2 tsp chili powder", "1 tsp smoked paprika", "1 tsp dried oregano", "10 cups low-sodium chicken broth", "1 can (28 oz) fire-roasted diced tomatoes", "3 lb boneless, skinless chicken breasts", "2 cans (15 oz each) black beans, rinsed", "2 cups corn", "Juice of 2 limes", "1/2 cup chopped cilantro", "Toppings: tortilla strips, avocado, shredded cheese, sour cream"], "steps": ["In a large pot, cook onion, peppers and jalapeños in oil 6–8 minutes. Add garlic and spices for 1 minute.", "Add broth, tomatoes and whole chicken breasts. Simmer covered 20–25 minutes until chicken reaches 165°F.", "Remove chicken, shred it and return to the pot with beans and corn. Simmer 10 minutes.", "Stir in lime juice and cilantro and season. Load bowls with toppings."]}, {"cat": "Lighter Love", "title": "Sheet-Pan Cajun Shrimp & Vegetables", "yield": "10", "time": "40 min", "ing": ["3 lb large shrimp, peeled and deveined", "2 lb baby red potatoes, quartered", "3 zucchini, cut in half-moons", "2 bell peppers, cut in chunks", "1 red onion, cut in wedges", "4 cups broccoli florets", "1/4 cup olive oil, divided", "2 tbsp salt-free Cajun seasoning, divided", "1 tsp garlic powder", "1 tsp smoked paprika", "Salt to taste", "2 lemons", "Chopped parsley"], "steps": ["Heat oven to 425°F and line three sheet pans.", "Toss potatoes with 1 tbsp oil and a little Cajun seasoning; roast 15 minutes.", "Toss zucchini, peppers, onion and broccoli with 2 tbsp oil and more seasoning; add to the pans and roast 10 minutes.", "Toss shrimp with the rest of the oil, seasoning, garlic powder and paprika. Add to the pans and roast 6–8 minutes until opaque (145°F).", "Season with salt, squeeze lemon over everything and sprinkle with parsley."], "note": "Lighter tip: store-bought Cajun blends are mostly salt. Salt-free seasoning plus a pinch of salt at the end keeps the flavor and cuts the sodium."}, {"cat": "Lighter Love", "title": "Lemon Pepper Chicken & Green Bean Sheet Pan", "yield": "10", "time": "45 min", "ing": ["4 lb boneless, skinless chicken breasts (8–10 small), pounded to even thickness", "3 lb green beans, trimmed", "1/4 cup olive oil", "Zest of 3 lemons, plus juice of 2", "6 garlic cloves, minced", "1 tbsp lemon pepper seasoning", "2 tsp dried oregano", "1 tsp smoked paprika", "1 tsp salt", "1 lemon, sliced"], "steps": ["Heat oven to 425°F and line three sheet pans.", "Whisk oil, lemon zest and juice, garlic and seasonings. Coat the chicken with most of it and toss the green beans with the rest.", "Lay chicken in the middle of the pans with green beans around it and lemon slices on top.", "Roast 18–22 minutes until the chicken reaches 165°F and the beans are tender-crisp.", "Rest 5 minutes, slice, and spoon the pan juices over everything."]}, {"cat": "Lighter Love", "title": "Oven-\"Fried\" Cornmeal Catfish", "yield": "10", "time": "35 min", "ing": ["10 catfish fillets (about 4 lb)", "1 cup low-fat buttermilk", "2 tsp hot sauce", "1 1/2 cups yellow cornmeal", "1/2 cup whole wheat panko", "1 tbsp salt-free Creole seasoning", "2 tsp garlic powder", "2 tsp smoked paprika", "1 tsp salt", "Olive oil spray", "Lemon wedges"], "steps": ["Heat oven to 450°F. Set wire racks on two sheet pans and spray them with oil.", "Stir buttermilk and hot sauce together. Mix cornmeal, panko and seasonings in another dish.", "Dip each fillet in buttermilk, then press into the cornmeal mix. Lay on the racks and spray the tops well.", "Bake 15–20 minutes, without flipping, until golden and crisp and the fish flakes (145°F).", "Serve with lemon wedges."], "note": "Lighter tip: the rack lets hot air hit every side, so you get the crunch of fried catfish without the pot of oil."}, {"cat": "Lighter Love", "title": "Honey Garlic Salmon Rice Bowls", "yield": "10", "time": "40 min", "ing": ["4 lb salmon fillet, cut into 10 pieces", "Glaze: 1/3 cup honey, 1/3 cup low-sodium soy sauce, 3 tbsp lime juice, 6 garlic cloves minced, 1 tbsp grated ginger, 1 tsp sriracha (optional)", "8 cups cooked brown rice (about 3 cups uncooked)", "2 lb broccoli florets, steamed", "3 cups shelled edamame, cooked", "3 carrots, shredded", "2 cucumbers, sliced", "2 avocados, sliced", "Sesame seeds and sliced green onions"], "steps": ["Heat oven to 425°F and line two sheet pans.", "Whisk the glaze. Set half aside in a small saucepan for serving.", "Lay salmon on the pans and brush with the other half of the glaze. Roast 12–15 minutes until it flakes and reaches 145°F.", "Simmer the saved glaze 2–3 minutes until slightly thick.", "Build bowls: rice, broccoli, edamame, carrots, cucumber, avocado and salmon. Drizzle with glaze and top with sesame seeds and green onions."], "note": "Crew tip: set everything out as a bowl bar so everyone builds their own. Leftovers make great lunches."}, {"cat": "Lighter Love", "title": "Baked Turkey Meatballs & Zoodles", "yield": "10", "time": "50 min", "ing": ["3 lb lean ground turkey (93% lean)", "1 cup whole wheat breadcrumbs or quick oats", "2 eggs", "1/2 cup grated Parmesan, plus more for serving", "1 small onion, grated", "4 garlic cloves, minced", "2 tsp Italian seasoning", "1 tsp salt", "1/2 tsp black pepper", "1/4 cup chopped parsley", "2 jars (24 oz each) no-sugar-added marinara", "6 medium zucchini, spiralized (or 1 lb whole wheat spaghetti)", "1 tbsp olive oil", "Fresh basil"], "steps": ["Heat oven to 400°F and line two sheet pans.", "Gently mix turkey, breadcrumbs, eggs, Parmesan, onion, garlic, seasonings and parsley. Don’t overmix or they get tough.", "Roll into about 40 meatballs (1 1/2 inch) and bake 18–20 minutes until 165°F.", "Warm marinara in a large pot and add the meatballs; simmer 5 minutes.", "Sauté zoodles in oil 2–3 minutes, just until barely tender (or cook the pasta). Top with meatballs, sauce, Parmesan and basil."], "note": "Crew tip: do half zoodles, half whole wheat pasta so the picky eaters still clean their plates."}, {"cat": "Lighter Love", "title": "Southern Black-Eyed Pea & Quinoa Salad", "yield": "10 (as a side or lunch)", "time": "30 min plus chilling", "ing": ["2 cups quinoa, rinsed", "4 cups water", "2 cans (15 oz each) black-eyed peas, rinsed", "1 can (15 oz) black beans, rinsed", "2 cups corn", "2 bell peppers, diced", "1 red onion, diced", "2 cups cherry tomatoes, halved", "1 jalapeño, minced (optional)", "1/2 cup chopped cilantro", "Dressing: 1/3 cup olive oil, 1/3 cup apple cider vinegar, juice of 2 limes, 1 tbsp honey, 2 tsp cumin, 1 tsp smoked paprika, 1 tsp garlic powder, 1 tsp salt"], "steps": ["Simmer quinoa in water, covered, 15 minutes. Rest 5 minutes, fluff and spread out to cool.", "Whisk the dressing ingredients together.", "Toss cooled quinoa with peas, beans, corn, peppers, onion, tomatoes, jalapeño and cilantro.", "Pour on the dressing, toss well and chill at least 30 minutes. Keeps up to 4 days in the fridge."]}, {"cat": "Lighter Love", "title": "Smoky Roasted Veggie & Chickpea Sheet Pan", "yield": "10", "time": "45 min", "ing": ["3 lb sweet potatoes, cut in 1-inch cubes", "2 heads cauliflower, cut into florets", "2 red onions, cut in wedges", "3 cans (15 oz each) chickpeas, rinsed and patted dry", "1/3 cup olive oil", "1 tbsp smoked paprika", "2 tsp cumin", "2 tsp garlic powder", "1 tsp salt-free Creole seasoning", "1 tsp salt", "6 cups baby spinach or chopped kale", "Lemon yogurt sauce: 1 cup plain Greek yogurt, juice of 1 lemon, 1 garlic clove grated, pinch of salt", "Brown rice or quinoa for serving"], "steps": ["Heat oven to 425°F and line three sheet pans.", "Toss sweet potatoes, cauliflower, onions and chickpeas with oil and all the spices. Spread out so nothing is crowded.", "Roast 30–35 minutes, stirring halfway, until browned and tender and the chickpeas are crisp.", "Pile the spinach onto the hot pans and toss until it wilts.", "Stir the yogurt sauce together and drizzle over the veggies. Serve over rice or quinoa."], "note": "Lighter tip: vegetarian and loaded with fiber and protein from the chickpeas. Add leftover salmon or chicken for anyone who wants more."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Copycat Restaurant Italian Dressing", "yield": "About 2 1/2 cups", "time": "10 min plus 1 hr chill", "ing": ["1 cup mayonnaise", "2/3 cup white vinegar", "2 tbsp olive oil", "1/4 cup light corn syrup (or 3 tbsp sugar)", "1/4 cup finely grated Parmesan", "1/4 cup finely grated Romano", "2 tbsp lemon juice", "2 garlic cloves, grated (or 1/2 tsp garlic salt)", "1 tsp Italian seasoning", "1 tsp dried parsley", "1/2 tsp salt", "1/4 tsp black pepper", "2–4 tbsp water, to thin"], "steps": ["Blend or whisk everything except the water until smooth and creamy.", "Thin with water a tablespoon at a time until it pours like the restaurant kind.", "Chill at least 1 hour so the flavors come together.", "Keeps up to 1 week in a jar in the fridge. Shake before using."], "note": "Taste tip: this is our take on the creamy, tangy Olive Garden-style house dressing. Want it thinner and zingier? Use 1/2 cup mayo instead of 1 cup."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Sweet Balsamic Vinaigrette", "yield": "About 1 1/2 cups", "time": "5 min", "ing": ["1/2 cup balsamic vinegar", "3 tbsp honey (or brown sugar)", "1 tbsp Dijon mustard", "2 garlic cloves, grated", "1 tsp Italian seasoning", "1/2 tsp salt", "1/4 tsp black pepper", "3/4 cup olive oil"], "steps": ["Whisk everything except the oil in a bowl, or shake it in a jar.", "Slowly whisk in the oil (or add it to the jar and shake hard) until it looks glossy and blended.", "Taste: add more honey for sweeter, a splash more vinegar for tangier.", "Keeps 2 weeks in the fridge. Olive oil firms up when cold, so let it sit out 10 minutes and shake before serving."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Restaurant-Style House Salad", "yield": "10 (as a side)", "time": "15 min", "ing": ["2 heads romaine, chopped", "1 head iceberg, chopped", "1 cup shredded red cabbage", "1/2 cup shredded carrots", "2 cups grape tomatoes", "1 small red onion, thinly sliced", "1 cup sliced black olives", "1 cup pepperoncini (banana peppers)", "1 cup sweet mini peppers, sliced into rings", "3 cups croutons", "1/2 cup grated Parmesan", "Copycat Restaurant Italian Dressing"], "steps": ["Chill your biggest salad bowl in the fridge for crisp greens.", "Toss romaine, iceberg, cabbage and carrots in the bowl.", "Top with tomatoes, onion, olives, pepperoncini, sweet peppers and croutons.", "Toss with dressing right before serving and shower with Parmesan."], "note": "Crew tip: serve with warm garlic breadsticks or the pull-apart bread for a full restaurant night at home. Pass extra Parmesan at the table."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Loaded Italian Chopped Chicken Salad", "yield": "10 (as a main)", "time": "35 min", "ing": ["3 lb boneless, skinless chicken breasts", "2 tbsp olive oil", "2 tsp Italian seasoning", "1 tsp garlic powder", "1 tsp salt", "3 heads romaine, chopped", "1 lb sweet mini peppers, sliced into rings", "1 cup banana pepper rings", "2 cans (15 oz each) chickpeas, rinsed", "2 English cucumbers, diced", "2 cups cherry tomatoes, halved", "1 red onion, diced", "1 cup Kalamata or black olives", "8 oz provolone, diced", "1 cup turkey pepperoni, quartered (optional)", "Copycat Restaurant Italian Dressing or Sweet Balsamic Vinaigrette"], "steps": ["Rub chicken with oil and seasonings. Grill or sear 6–7 minutes per side (or bake at 425°F for 18–22 minutes) until 165°F. Rest 5 minutes and chop.", "Chop everything else into bite-size pieces so every forkful gets a little of it all.", "Toss romaine, peppers, chickpeas, cucumbers, tomatoes, onion, olives, provolone and turkey pepperoni with the chicken.", "Dress right before serving, or set it all out as a salad bar."], "note": "Crew tip: double the banana peppers if your crew loves that tang like we do."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Blackened Salmon Strawberry Spinach Salad", "yield": "10 (as a main)", "time": "35 min", "ing": ["3 lb salmon, cut into 10 pieces", "2 tbsp oil", "Blackening spice: 2 tbsp smoked paprika, 2 tsp garlic powder, 2 tsp onion powder, 1 tsp dried thyme, 1 tsp cayenne, 2 tsp salt, 1 tsp black pepper", "12 cups baby spinach or spring mix", "2 lb strawberries, sliced", "2 cups sweet mini peppers, sliced", "1 red onion, thinly sliced", "6 oz crumbled goat cheese or feta", "1 cup candied pecans", "2 avocados, sliced", "Sweet Balsamic Vinaigrette"], "steps": ["Pat salmon dry, rub with oil and coat with the blackening spice.", "Sear in a hot cast-iron skillet in batches, 3–4 minutes per side (or roast at 425°F for 12–15 minutes), until it flakes and reaches 145°F.", "Arrange spinach, strawberries, sweet peppers, onion, cheese, pecans and avocado on a big platter.", "Top with salmon and drizzle with sweet balsamic."], "note": "Taste tip: smoky, spicy salmon with sweet strawberries and balsamic is the whole point. Don’t skip the candied pecans."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Crispy Chicken Tender Salad with Honey Mustard", "yield": "10 (as a main)", "time": "45 min", "ing": ["3 lb chicken tenders", "1 1/2 cups buttermilk", "1 cup flour", "2 cups panko", "2 tsp garlic powder", "2 tsp paprika", "1 tsp salt", "1/2 tsp black pepper", "Cooking spray", "3 heads romaine, chopped", "2 cups shredded cheddar", "2 cups cherry tomatoes, halved", "2 cups sweet mini peppers, sliced", "1 cup banana pepper rings", "1 cucumber, sliced", "6 hard-boiled eggs, chopped", "Honey mustard: 3/4 cup mayo, 1/3 cup Dijon, 1/3 cup honey, 2 tbsp yellow mustard, 1 tbsp lemon juice, pinch of cayenne"], "steps": ["Heat oven to 425°F. Set wire racks on two sheet pans and spray them.", "Soak tenders in buttermilk 15 minutes. Mix panko with the seasonings.", "Dredge each tender in flour, dip back in buttermilk, then press into panko. Lay on racks and spray the tops.", "Bake 18–20 minutes, flipping halfway, until golden and 165°F (or air-fry in batches).", "Whisk the honey mustard. Pile the salad ingredients on plates, slice tenders on top and drizzle."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Crispy Buffalo Chicken Wraps", "yield": "10 wraps", "time": "40 min", "ing": ["3 lb chicken tenders", "1 cup buttermilk", "1 cup flour", "1 cup panko", "2 tsp garlic powder", "1 tsp paprika", "1 tsp salt", "Cooking spray", "Buffalo sauce: 3/4 cup hot sauce, 3 tbsp melted butter, 1 tbsp honey", "10 large (12-inch) flour tortillas", "6 cups shredded romaine", "2 cups shredded cheddar", "1 cup banana pepper rings", "1 cup sweet mini peppers, sliced", "1 cup ranch or blue cheese dressing"], "steps": ["Heat oven to 425°F. Coat tenders in flour, buttermilk, then panko mixed with the seasonings. Bake on sprayed racks 18–20 minutes until 165°F.", "Toss the hot tenders in buffalo sauce.", "Warm tortillas so they roll without cracking.", "Fill each with romaine, cheese, both peppers, chicken and a drizzle of ranch. Fold in the sides and roll up tight.", "For a crispy outside, toast seam side down in a dry skillet 1–2 minutes. Slice in half."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Cajun Shrimp Wraps with Comeback Slaw", "yield": "10 wraps", "time": "30 min", "ing": ["3 lb medium shrimp, peeled and deveined", "2 tbsp oil", "1 tbsp Cajun seasoning", "1 tsp garlic powder", "10 large flour or spinach tortillas", "6 cups coleslaw mix", "1 cup sweet mini peppers, thinly sliced", "4 green onions, sliced", "2 avocados, sliced", "Comeback sauce: 1 cup mayo, 1/4 cup chili sauce or ketchup, 1 tbsp hot sauce, 1 tsp Worcestershire, 1 tsp paprika, 1/2 tsp garlic powder, juice of 1/2 lemon"], "steps": ["Stir the comeback sauce together. Toss half of it with the coleslaw mix, peppers and green onions.", "Toss shrimp with oil, Cajun seasoning and garlic powder. Sear in a hot skillet in batches 1–2 minutes per side until opaque (145°F).", "Warm the tortillas.", "Layer slaw, shrimp and avocado on each tortilla, drizzle with more sauce and roll up tight."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Turkey Club Wraps with Sweet Peppers", "yield": "10 wraps", "time": "20 min", "ing": ["10 large flour or spinach tortillas", "2 lb thin-sliced deli turkey", "20 slices turkey bacon, cooked crisp", "10 slices provolone or Swiss", "3 avocados, sliced", "4 cups shredded lettuce", "3 tomatoes, thinly sliced", "2 cups sweet mini peppers, sliced", "1 cup banana pepper rings", "3/4 cup Copycat Restaurant Italian Dressing or mayo"], "steps": ["Cook turkey bacon until crisp; drain.", "Spread dressing over each tortilla, leaving a border.", "Layer cheese, turkey, bacon, lettuce, tomato, both peppers and avocado down the middle.", "Fold in the sides, roll up tight and slice on the diagonal. Wrap in foil for lunches on the go."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Philly-Style Italian Turkey Hoagies", "yield": "10 hoagies", "time": "20 min", "ing": ["10 hoagie rolls, split", "2 lb thin-sliced deli turkey", "1 lb thin-sliced turkey salami or turkey pepperoni (optional)", "20 slices sharp provolone", "4 cups shredded iceberg", "3 tomatoes, thinly sliced", "1 red onion, thinly sliced", "1 cup banana pepper rings", "1 cup sweet roasted red peppers or sweet cherry peppers, sliced", "Dried oregano, salt and pepper", "Copycat Restaurant Italian Dressing or oil and vinegar"], "steps": ["Drizzle the inside of each roll with dressing.", "Layer provolone, turkey and turkey salami.", "Top with lettuce, tomato, onion, banana peppers and sweet peppers.", "Sprinkle with oregano, salt and pepper and drizzle a little more dressing.", "Wrap each hoagie tight in paper or foil and let sit 10 minutes so the flavors soak into the bread."]}, {"cat": "Salads, Wraps & Sandwiches", "title": "Chicken Cheesesteaks with Peppers & Onions", "yield": "10 sandwiches", "time": "40 min", "ing": ["4 lb boneless, skinless chicken thighs or breasts, very thinly sliced (freeze 30 minutes to slice easier)", "3 tbsp oil", "2 large onions, sliced", "2 green bell peppers, sliced", "1 cup sweet mini peppers, sliced", "2 tsp garlic powder", "2 tsp onion powder", "1 tsp seasoned salt", "1/2 tsp black pepper", "1 tbsp Worcestershire sauce", "20 slices white American cheese or provolone", "10 hoagie rolls, split and toasted", "Banana peppers or hot cherry peppers for topping"], "steps": ["On a griddle or big skillet, cook onions and all the peppers in 1 tbsp oil 8–10 minutes until soft and sweet. Set aside.", "Cook chicken in batches over high heat in the remaining oil, chopping it up with your spatula and seasoning as it goes, 5–7 minutes until 165°F.", "Return the peppers and onions, add Worcestershire and toss.", "Split into 10 piles in the pan, lay 2 slices of cheese on each, cover 1 minute to melt.", "Scoop each pile into a toasted roll and top with banana peppers."], "note": "Crew tip: Philly rules, so cheese gets melted right into the meat. Ketchup and fried onions are both fair game."}, {"cat": "Salads, Wraps & Sandwiches", "title": "Fried Whiting Sandwiches with Tartar Sauce", "yield": "10 sandwiches", "time": "40 min", "ing": ["10 whiting fillets (about 3 lb)", "1 cup buttermilk", "1 tbsp hot sauce", "1 1/2 cups fine cornmeal", "1/2 cup flour", "1 tbsp Creole seasoning", "1 tsp garlic powder", "1 tsp salt", "Neutral oil for frying", "20 slices white bread or 10 soft buns", "Tartar sauce: 1 cup mayo, 1/4 cup dill or sweet relish, 1 tbsp lemon juice, 1 tbsp minced onion, 1 tsp Dijon, 1/2 tsp Old Bay", "Lettuce, sliced tomato, hot sauce and American cheese (optional)"], "steps": ["Soak fish in buttermilk and hot sauce 15 minutes. Stir the tartar sauce together and chill.", "Mix cornmeal, flour and seasonings; dredge each fillet well.", "Fry in 350°F oil in batches 3–4 minutes until golden and flaky (145°F). Drain on a rack.", "Build on white bread with tartar sauce, lettuce, tomato and a few shakes of hot sauce."], "note": "Crew tip: old-school fish fry style. Plain white bread soaks up the hot sauce just right."}];
+const CHAPTERS = ['Breakfast & Breads','Southern Main Dishes','Seafood & Soul','Sides & Holiday Favorites','Garden Soul','Salads, Wraps & Sandwiches','Lighter Love','Winter Soups & Stews','Desserts & Baking','Family Fun Night','Cook This For That Man','Sauces & Seasoning','Family Favorites'];
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+const TAGLINE = {'Salads, Wraps & Sandwiches':'Piled high, loaded with peppers, made for the crew','Lighter Love':'Healthy plates that still taste like home','Winter Soups & Stews':'Southern bowls to warm the whole crew','Seafood & Soul':'Bold Cajun-Creole flavor straight from the water','Garden Soul':'Big flavor, no meat needed','Family Fun Night':'Messy hands, full bellies, everybody in the kitchen','Cook This For That Man':'Banging recipes to keep your man loving on you'};
+const FLOURISH = '<svg class="flourish" viewBox="0 0 200 24" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9c7428"/><stop offset=".5" stop-color="#f6e3a1"/><stop offset="1" stop-color="#9c7428"/></linearGradient></defs><path d="M2 12 H78 M122 12 H198" stroke="url(#g)" stroke-width="1"/><path d="M100 3 C92 3 88 12 100 12 C112 12 108 21 100 21 C92 21 88 12 100 12 C112 12 108 3 100 3Z" fill="none" stroke="url(#g)" stroke-width="1.2"/><circle cx="84" cy="12" r="2" fill="url(#g)"/><circle cx="116" cy="12" r="2" fill="url(#g)"/></svg>';
+
+let added = [];          // recipes from the database
+let db = null, col = null;
+let pages = [], leaves = [], cur = 0, spread = false, editing = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => 'r-' + String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+function allRecipes(){
+  const list = BASE.map(r => ({...r, id: slug(r.title), mine:false}));
+  added.forEach(r => list.push({...r, mine:true}));
+  return list;
+}
+function byChapter(){
+  const list = allRecipes(), out = {};
+  CHAPTERS.forEach(c => out[c] = list.filter(r => r.cat === c));
+  return out;
+}
+
+/* ---------- page builders ---------- */
+function page(html, cls='paper', anchor=null){ pages.push({html, cls, anchor}); }
+
+function recipeHTML(r){
+  const ing = (r.ing||[]).map(i => `<li>${esc(i)}</li>`).join('');
+  const steps = (r.steps||[]).map(s => `<li>${esc(s)}</li>`).join('');
+  const longIng = (r.ing||[]).some(i => i.length > 34) || (r.ing||[]).length < 6;
+  const chips = [r.yield && `<span class="chip"><b>Yield</b>${esc(r.yield)}</span>`, r.time && `<span class="chip"><b>Time</b>${esc(r.time)}</span>`].filter(Boolean).join('');
+  return `<div class="inner rec">
+    <div class="kicker cat">${esc(r.cat)}${r.mine ? ' &nbsp;·&nbsp; <span class="badge">Family Addition</span>' : ''}</div>
+    <h2>${esc(r.title)}</h2>
+    ${chips ? `<div class="chips">${chips}</div>` : ''}
+    <div class="sec"><span class="script">Ingredients</span></div>
+    <ul class="ing ${longIng ? 'one':''}">${ing}</ul>
+    <div class="sec"><span class="script">Method</span></div>
+    <ol class="steps">${steps}</ol>
+    ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
+    ${r.from ? `<div class="from">from the kitchen of ${esc(r.from)}</div>` : ''}
+    ${r.mine && db ? `<div class="rec-tools"><button class="mini" data-edit="${esc(r.id)}">Edit</button><button class="mini" data-del="${esc(r.id)}">Remove</button></div>` : ''}
+  </div>`;
+}
+
+function buildPages(){
+  pages = [];
+  const ch = byChapter();
+  const chaps = CHAPTERS.filter(c => ch[c].length);
+
+  page(`<div class="frame"></div><div class="coverwrap">
+      <div class="kicker" style="color:var(--gold2)">Big Southern Meals for 8 to 10</div>
+      ${FLOURISH}
+      <h1 class="foil">Crew Love<br>Meals</h1>
+      <div class="love script foil">Feeding My Crew, Made With Love</div>
+      <div class="sub">Southern comfort &amp; bold Cajun-Creole flavor for a full house</div>
+      <div class="chapnav-label">Tap a chapter to jump in</div>
+      <div class="chapnav">${chaps.map((c, ci) => `<button data-go="ch-${ci}">${esc(c)}</button>`).join('')}<button data-go="contents" class="all">All Recipes</button></div>
+    </div>`, 'cover', 'cover');
+
+  page(`<div class="frame"></div><div class="inner belongs">
+      ${FLOURISH}
+      <div class="kicker">This book belongs to</div>
+      <div class="line"></div>
+      <p style="margin-top:2.2em;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15em;color:var(--muted)">
+        Every recipe here was meant to be shared, passed down, splattered on, and made again.</p>
+      ${FLOURISH}
+    </div>`, 'paper');
+
+  page(`<div class="frame"></div><div class="inner intro">
+      <div class="kicker">Welcome</div>
+      <h2>To the Southern Kitchen</h2>${FLOURISH}
+      <p class="dropcap">This book was written for a full table. Every recipe here is sized to feed a crew of 8 to 10, with homestyle classics, lively Cajun and Creole seasoning, and plenty for seconds.</p>
+      <p style="margin-top:.8em">When a dish needs your biggest pot, two pans or cooking in batches, the steps tell you, so nothing gets crowded and everything hits the table hot.</p>
+      <p style="margin-top:.8em">Taste as you go — commercial seasoning blends vary widely in salt and heat, so trust your spoon.</p>
+      <div class="safety" style="margin-top:1.2em"><p><b style="font-family:'Playfair Display',serif;color:var(--wine)">How to use this book</b><br>Swipe or tap the arrows to turn pages. Tap any dish in the Contents to jump straight to it.</p></div>
+    </div>`, 'paper', 'welcome');
+
+  page(`<div class="frame"></div><div class="inner intro">
+      <div class="kicker">Holiday Dinner Menus</div>
+      <h2>Setting the Table</h2>${FLOURISH}
+      <div class="menu-card"><span class="script">Thanksgiving</span><ul>
+        <li>Cajun Butter Roasted Turkey &amp; Pan Gravy</li><li>Cornbread Dressing</li><li>Baked Macaroni &amp; Cheese</li><li>Collard Greens · Candied Yams</li><li>Garlic Mashed Potatoes · Creole Green Beans</li><li>Cranberry Orange Sauce · Buttermilk Biscuits</li><li>Sweet Potato Pie · Pound Cake</li></ul></div>
+      <div class="menu-card"><span class="script">Christmas</span><ul>
+        <li>Honey Pineapple Glazed Turkey Breast</li><li>Garlic Herb Roasted Side of Salmon</li><li>Crispy or Smothered Turkey Wings</li><li>Seafood Dressing · Fried Cabbage</li><li>Shrimp &amp; Crab Étouffée</li><li>Baked Macaroni &amp; Cheese · Skillet Cornbread</li><li>Coconut Custard Pie · Cheesecake</li><li>Lemon Bars · Pecan Pie</li></ul></div>
+      <div class="menu-card"><span class="script">Family Fun Night</span><ul>
+        <li>Homemade Pizza · Pizza Pull-Apart Bread</li><li>Walking Tacos · Movie Night Popcorn Bar</li><li>S'mores · Skillet S'mores Dip · Banana Boats</li><li>Rice Krispie Treats · Dirt Cups · Rainbow Kabobs</li><li>Homemade Gummies · Funnel Cakes · Fried Oreos</li></ul></div>
+      <div class="menu-card"><span class="script">Date Night In</span><ul>
+        <li>Garlic Butter Broiled Lobster Tails</li><li>Lobster Mac &amp; Cheese</li><li>Molten Chocolate Lava Cakes for Two</li></ul></div>
+    </div>`, 'paper', 'menus');
+
+  page(`<div class="frame"></div><div class="inner intro">
+      <div class="kicker">Holiday Cooking</div>
+      <h2>The Game Plan</h2>${FLOURISH}
+      <div class="timeline">
+        <div class="step"><b>3–4 days before</b><p>Shop, check freezer thawing times, prepare seasoning mix and cranberry sauce. Thaw turkey in the refrigerator about 24 hours per 4–5 pounds.</p></div>
+        <div class="step"><b>1–2 days before</b><p>Bake cornbread for dressing; wash greens; make cheesecake and pies; shred cheese; prep vegetables. Keep perishables refrigerated.</p></div>
+        <div class="step"><b>Holiday morning</b><p>Roast turkey or warm ham; cook greens; assemble dressing and macaroni; finish vegetables and gravy. Use oven time slots and thermometer checks.</p></div>
+      </div>
+      <div class="safety"><p><b style="font-family:'Playfair Display',serif;color:var(--wine)">Serving safety</b><br>Keep hot food at 140°F or above and cold food at 40°F or below. Refrigerate leftovers within 2 hours and reheat to 165°F.</p></div>
+    </div>`, 'paper', 'plan');
+
+  // contents: placeholder, page numbers filled after layout
+  const tocIdx = pages.length;
+  const TOC_PAGES = Math.max(2, Math.ceil((allRecipes().length + CHAPTERS.length * 2) / 30));
+  for (let k = 0; k < TOC_PAGES; k++) page('', 'paper', k ? 'contents' + (k + 1) : 'contents');
+
+  const pageOf = {};
+  chaps.forEach((c, ci) => {
+    pageOf['ch' + ci] = pages.length;
+    page(`<div class="frame"></div><div class="coverwrap">
+        <div class="kicker" style="color:var(--gold2)">Chapter</div>
+        <div class="num script foil">${ROMAN[ci]}</div>
+        <h2 class="foil">${esc(c)}</h2>${TAGLINE[c] ? `<div class="sub" style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold1);font-size:1.1em;opacity:.9;max-width:16em">${esc(TAGLINE[c])}</div>` : ''}${FLOURISH}
+        <ul>${ch[c].map(r => `<li data-go="${esc(r.id)}">${esc(r.title)}</li>`).join('')}</ul>
+      </div>`, 'divider', 'ch-' + ci);
+    ch[c].forEach(r => { pageOf[r.id] = pages.length; page(`<div class="frame"></div>${recipeHTML(r)}`, 'paper', r.id); });
+  });
+
+  if (db) page(`<div class="frame"></div><div class="coverwrap">
+      <div class="kicker" style="color:var(--gold2)">Your Turn</div>
+      <h2 class="script foil" style="font-size:2.6em;font-weight:400">Add a Recipe</h2>${FLOURISH}
+      <p>Grandma's secret, your signature dish, the one everybody asks you to bring — write it into the book.</p>
+      <button class="btn solid" data-add="1">+ Add Recipe</button>
+    </div>`, 'divider addpage', 'add');
+
+  // pad so the back cover lands on the back of the last leaf in spread view
+  if (pages.length % 2 === 0) page(`<div class="frame"></div><div class="inner intro"><div class="kicker">Kitchen Notes</div>${FLOURISH}
+      <p style="text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1em;color:var(--muted);margin-top:1em">Room for the next family favorite.</p></div>`, 'paper', 'notes');
+  page(`<div class="frame"></div><div class="coverwrap">
+      <div class="love script foil" style="font-size:2.8em">Crew Love Meals</div>${FLOURISH}
+      <p>Feeding my crew, made with love.</p>
+      <div class="seal"><span>with love</span></div>
+    </div>`, 'cover backcover', 'back');
+
+  // fill contents: one line per chapter heading or recipe, spread evenly over the contents pages
+  const n = i => i + 1;
+  const lines = [];
+  chaps.forEach((c, ci) => {
+    lines.push({h: `<h4>${ROMAN[ci]} · ${esc(c)}</h4>`, w: 1.6});
+    ch[c].forEach(r => lines.push({h: `<a data-go="${esc(r.id)}" class="${r.mine?'added':''}"><span class="t">${esc(r.title)}</span><span class="d"></span><span class="n">${n(pageOf[r.id])}</span></a>`, w: 1}));
+  });
+  const total = lines.reduce((s, l) => s + l.w, 0) + 3; // first page carries the title
+  const per = total / TOC_PAGES;
+  const chunks = Array.from({length: TOC_PAGES}, () => []);
+  let k = 0, acc = 3;
+  lines.forEach((l, i) => {
+    const next = lines[i + 1];
+    if (k < TOC_PAGES - 1 && acc + l.w > per * (k + 1)) k++;
+    // never leave a chapter heading alone at the bottom of a page
+    if (l.w > 1 && k < TOC_PAGES - 1 && acc + l.w + 1 > per * (k + 1)) k++;
+    chunks[k].push(l.h); acc += l.w;
+  });
+  chunks.forEach((c, j) => {
+    pages[tocIdx + j].html = `<div class="frame"></div><div class="inner toc"><div class="kicker">Recipe Index${j ? ' · continued' : ''}</div>${j ? '' : `<h2>Contents</h2>${FLOURISH}`}${c.join('')}</div>`;
+  });
+}
+
+/* ---------- book rendering ---------- */
+function faceHTML(p, side, i){
+  if (!p) return `<div class="face ${side} paper"></div>`;
+  const folio = (p.cls === 'paper') ? `<div class="folio">${i + 1}</div>` : '';
+  const corner = `<div class="corner" data-turn="${side === 'front' ? 'next' : 'prev'}"></div>`;
+  return `<div class="face ${side} ${p.cls}">${p.html}${folio}${corner}</div>`;
+}
+
+function layout(){
+  const stage = $('#stage');
+  const vh = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 580);
+  const vw = Math.max(stage.clientWidth || 0, window.innerWidth || 0, 300);
+  stage.style.height = Math.max(vh - 120, 460) + 'px';
+  const aw = vw - 24, ah = Math.max(vh - 120, 460) - 16;
+  spread = window.innerWidth >= 900;
+  let W = Math.min(ah * 0.72, spread ? aw / 2 : aw, 560);
+  W = Math.max(W, 260);
+  const H = Math.min(ah, W / (spread ? 0.72 : 0.62));
+  stage.classList.toggle('single', !spread);
+  const book = $('#book');
+  book.style.width = (spread ? 2 * W : W) + 'px';
+  book.style.height = H + 'px';
+  book.style.fontSize = Math.max(13, Math.min(17, W / 420 * 15.5)) + 'px';
+  document.querySelectorAll('.leaf').forEach(l => {
+    l.style.width = W + 'px'; l.style.height = H + 'px'; l.style.left = spread ? W + 'px' : '0';
+  });
+  shift();
+}
+
+function render(keepAnchor){
+  buildPages();
+  const book = $('#book');
+  const prevSpread = spread;
+  spread = window.innerWidth >= 900;
+  leaves = [];
+  if (spread) for (let i = 0; i < pages.length; i += 2) leaves.push([i, i + 1]);
+  else for (let i = 0; i < pages.length; i++) leaves.push([i, null]);
+  book.innerHTML = '<div class="shadow" id="shadow"></div>' + leaves.map((_, li) => `<div class="leaf" data-i="${li}" style="display:none"></div>`).join('');
+  let target = 0;
+  if (keepAnchor){ const pi = pages.findIndex(p => p.anchor === keepAnchor); if (pi >= 0) target = leafFor(pi); }
+  else target = Math.min(cur, leaves.length);
+  cur = target;
+  layout();
+  applyState(true);
+}
+
+function leafHTML(li){
+  const [a, b] = leaves[li];
+  return faceHTML(pages[a], 'front', a) + (b !== null ? faceHTML(pages[b], 'back', b) : `<div class="face back paper"></div>`);
+}
+// Only keep the few leaves around the open page in the DOM: phones run out of graphics memory otherwise.
+function sync(){
+  document.querySelectorAll('.leaf').forEach((el, i) => {
+    const near = i >= cur - 2 && i <= cur + 1;
+    if (near && !el.dataset.filled){ el.innerHTML = leafHTML(i); el.dataset.filled = '1'; el.style.display = ''; }
+    else if (!near && el.dataset.filled){ el.innerHTML = ''; delete el.dataset.filled; el.style.display = 'none'; }
+  });
+}
+function leafFor(pi){ return spread ? (pi % 2 === 0 ? pi / 2 : (pi + 1) / 2) : pi; }
+
+function applyState(instant){
+  sync();
+  const els = document.querySelectorAll('.leaf');
+  els.forEach((el, i) => {
+    if (instant) el.style.transition = 'none';
+    el.classList.toggle('turned', i < cur);
+    el.style.zIndex = i < cur ? i + 1 : els.length - i + 1;
+    if (instant){ el.offsetHeight; el.style.transition = ''; }
+  });
+  shift(); updateNav();
+}
+
+function shift(){
+  const book = $('#book'), sh = $('#shadow');
+  if (!spread){ book.style.transform = ''; if (sh){ sh.style.left = 0; sh.style.width = '100%'; } return; }
+  const W = parseFloat(book.style.width) / 2;
+  if (sh){ sh.style.left = (cur === 0 ? W : 0) + 'px'; sh.style.width = (cur === 0 || cur >= leaves.length ? W : 2*W) + 'px'; }
+  if (cur === 0) book.style.transform = `translateX(${-W/2}px)`;
+  else if (cur >= leaves.length) book.style.transform = `translateX(${W/2}px)`;
+  else book.style.transform = '';
+}
+
+function turn(dir){
+  const els = document.querySelectorAll('.leaf');
+  if (dir > 0 && cur < els.length){
+    sync(); const idx = cur, el = els[idx]; el.style.zIndex = 999; el.classList.add('turned'); cur++;
+    setTimeout(sync, 900);
+    setTimeout(() => { el.style.zIndex = el.classList.contains('turned') ? idx + 1 : els.length - idx + 1; }, 450);
+    // in single view, the last "leaf" turn reveals nothing: block it
+  } else if (dir < 0 && cur > 0){
+    cur--; sync(); const idx = cur, el = els[idx]; el.style.zIndex = 999; el.offsetHeight; el.classList.remove('turned');
+    setTimeout(sync, 900);
+    setTimeout(() => { el.style.zIndex = el.classList.contains('turned') ? idx + 1 : els.length - idx + 1; }, 450);
+  }
+  shift(); updateNav(); hideHint();
+}
+function maxCur(){ return spread ? leaves.length : leaves.length - 1; }
+function next(){ if (cur < maxCur()) turn(1); }
+function prev(){ if (cur > 0) turn(-1); }
+
+function goToPage(pi){
+  const target = Math.min(leafFor(pi), maxCur());
+  const steps = Math.abs(target - cur); if (!steps) return;
+  const dir = Math.sign(target - cur);
+  if (steps > 6){ // jump: flip most instantly, animate the last few
+    const pre = target - dir * 3; cur = pre; applyState(true);
+  }
+  let k = 0; const run = () => { if (cur === target) return; turn(dir); k++; setTimeout(run, 90); };
+  run();
+}
+function goToAnchor(a){ const pi = pages.findIndex(p => p.anchor === a); if (pi >= 0) goToPage(pi); }
+
+function updateNav(){
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur >= maxCur();
+  let label;
+  if (spread){
+    if (cur === 0) label = 'Cover';
+    else if (cur >= leaves.length) label = 'Back cover';
+    else label = `Pages ${2*cur} – ${2*cur+1} of ${pages.length}`;
+  } else {
+    label = cur === 0 ? 'Cover' : cur === pages.length - 1 ? 'Back cover' : `Page ${cur + 1} of ${pages.length}`;
+  }
+  $('#pos').textContent = label;
+}
+let hintHidden = false;
+function hideHint(){ if (!hintHidden){ hintHidden = true; $('#hint').style.opacity = 0; } }
+setTimeout(hideHint, 6000);
+
+/* ---------- events ---------- */
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#btnToc').onclick = openMenu;
+function openMenu(){
+  const ch = byChapter(); const chaps = CHAPTERS.filter(c => ch[c].length);
+  $('#menuList').innerHTML =
+    `<button class="item" data-m="cover"><span class="rn">✦</span>Cover</button>` +
+    `<button class="item" data-m="contents"><span class="rn">✦</span>All Recipes (Contents)</button>` +
+    chaps.map((c, ci) => `<button class="item" data-m="ch-${ci}"><span class="rn">${ROMAN[ci]}</span>${esc(c)}<span class="ct">${ch[c].length}</span></button>`).join('');
+  $('#menu').classList.add('open');
+}
+$('#menu').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]');
+  $('#menu').classList.remove('open');
+  if (b) goToAnchor(b.dataset.m);
+});
+$('#btnCover').onclick = () => goToPage(0);
+$('#btnAdd').onclick = () => openForm();
+document.addEventListener('keydown', e => {
+  if ($('#menu').classList.contains('open')) { if (e.key === 'Escape') $('#menu').classList.remove('open'); return; }
+  if ($('#modal').classList.contains('open')) { if (e.key === 'Escape') closeForm(); return; }
+  if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev();
+});
+$('#book').addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-add],[data-turn],[data-edit],[data-del]'); if (!t) return;
+  if (t.dataset.go) goToAnchor(t.dataset.go);
+  else if (t.dataset.add) openForm();
+  else if (t.dataset.turn) (t.dataset.turn === 'next' ? next : prev)();
+  else if (t.dataset.edit) openForm(added.find(r => r.id === t.dataset.edit));
+  else if (t.dataset.del) confirmDelete(t);
+});
+let tx = 0, ty = 0;
+$('#stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+$('#stage').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0 ? next : prev)();
+}, {passive:true});
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+  const was = spread, now = window.innerWidth >= 900;
+  if (was !== now){ const pi = currentPage(); render(pages[pi] && pages[pi].anchor); } else layout();
+}, 150); });
+function currentPage(){ return spread ? Math.max(0, 2*cur - 1) : cur; }
+
+/* ---------- add / edit / delete ---------- */
+$('#f_cat').innerHTML = CHAPTERS.map(c => `<option>${esc(c)}</option>`).join('');
+function openForm(r){
+  editing = r || null;
+  $('#formTitle').textContent = r ? 'Edit Recipe' : 'Add a Recipe';
+  $('#save').textContent = r ? 'Save Changes' : 'Add to Book';
+  $('#f_title').value = r ? r.title : ''; $('#f_cat').value = r ? r.cat : 'Family Favorites';
+  $('#f_yield').value = r ? (r.yield||'') : ''; $('#f_time').value = r ? (r.time||'') : '';
+  $('#f_ing').value = r ? r.ing.join('\n') : ''; $('#f_steps').value = r ? r.steps.join('\n') : '';
+  $('#f_from').value = r ? (r.from||'') : ''; $('#f_note').value = r ? (r.note||'') : '';
+  $('#err').textContent = '';
+  $('#modal').classList.add('open'); setTimeout(() => $('#f_title').focus(), 50);
+}
+function closeForm(){ $('#modal').classList.remove('open'); editing = null; }
+$('#close').onclick = closeForm; $('#cancel').onclick = closeForm;
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeForm(); });
+const lines = v => v.split('\n').map(s => s.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = {
+    title: $('#f_title').value.trim(), cat: $('#f_cat').value,
+    yield: $('#f_yield').value.trim(), time: $('#f_time').value.trim(),
+    ing: lines($('#f_ing').value), steps: lines($('#f_steps').value),
+    from: $('#f_from').value.trim(), note: $('#f_note').value.trim()
+  };
+  if (!r.title || !r.ing.length || !r.steps.length){ $('#err').textContent = 'Add a name, at least one ingredient and one step.'; return; }
+  const id = editing ? editing.id : 'fam-' + Date.now().toString(36);
+  const rec = {...r, id, createdAt: editing ? editing.createdAt : Date.now()};
+  $('#save').disabled = true;
+  try {
+    if (col) await col.doc(id).set(rec);
+    else toast("This view can't save to the book — your recipe shows until you leave the page.");
+    const i = added.findIndex(x => x.id === id);
+    if (i >= 0) added[i] = rec; else added.push(rec);
+    closeForm(); render(id);
+    toast(editing ? 'Recipe updated ✦' : 'Added to the book ✦');
+  } catch(err){
+    $('#err').textContent = 'Could not save right now: ' + (err && err.message ? err.message : 'please try again.');
+  } finally { $('#save').disabled = false; }
+});
+
+function confirmDelete(btn){
+  if (btn.dataset.armed){ doDelete(btn.dataset.del); return; }
+  btn.dataset.armed = '1'; btn.textContent = 'Tap again to remove';
+  setTimeout(() => { if (btn.isConnected){ delete btn.dataset.armed; btn.textContent = 'Remove'; } }, 3500);
+}
+async function doDelete(id){
+  try { if (col) await col.doc(id).delete();
+    added = added.filter(r => r.id !== id); render('add'); toast('Recipe removed');
+  } catch(err){ toast("Couldn't remove it: " + (err.message || 'try again')); }
+}
+
+let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3200); }
+
+/* ---------- boot ---------- */
+render();
+(async () => {
+  try {
+    for (let i = 0; i < 50 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+    if (!window.claude || !window.claude.use) return;
+    db = await window.claude.use('db');
+    if (!db) return;
+    col = db.collection('recipes');
+    $('#btnAdd').style.display = '';
+    let first = true;
+    const timer = setTimeout(() => { first = false; }, 10000);
+    col.onSnapshot(snap => {
+      clearTimeout(timer);
+      const docs = (snap.docs || snap || []).map(d => (typeof d.data === 'function' ? d.data() : d)).filter(r => r && r.title);
+      docs.sort((a, b) => (a.createdAt||0) - (b.createdAt||0));
+      const changed = JSON.stringify(docs) !== JSON.stringify(added);
+      added = docs;
+      if (changed || first){ const pi = currentPage(); render(pages[pi] && pages[pi].anchor); }
+      first = false;
+    }, err => { clearTimeout(timer); console.warn(err); });
+  } catch(e){ console.warn(e); }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+</script>
+</body>
+</html>
